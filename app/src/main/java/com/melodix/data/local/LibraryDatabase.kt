@@ -31,6 +31,7 @@ interface LibraryDao {
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylist(item:PlaylistEntity)
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") fun playlistTracks(id:String):Flow<List<PlaylistTrackEntity>>
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity):Long
+ @Update suspend fun updatePlaylistTrack(item:PlaylistTrackEntity)
  @Query("SELECT COUNT(*) FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun countPlaylistTrack(playlistId:String,trackId:String):Int
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String)
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:id") suspend fun clearPlaylistTracks(id:String)
@@ -68,7 +69,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
    val rows=dao.playlistTracksOnce(playlistId).toMutableList()
    if(from !in rows.indices || to !in rows.indices || from==to) return
    val moved=rows.removeAt(from); rows.add(to,moved)
-   rows.forEachIndexed { index,item -> dao.putPlaylistTrack(item.copy(position=index)) }
+   rows.forEachIndexed { index,item -> dao.updatePlaylistTrack(item.copy(position=index)) }
  }
  suspend fun renamePlaylist(playlistId:String,newName:String)=dao.renamePlaylist(playlistId,newName.trim(),System.currentTimeMillis())
  suspend fun updatePlaylistCover(playlistId:String,uri:String)=dao.updateCover(playlistId,uri,System.currentTimeMillis())
