@@ -22,9 +22,9 @@ The active recovery and integration work is on `development/android-foundation`.
 
 ## Build verification
 
-**Latest debug build verified successful on 2026-12-09.** GitHub Actions run [[#48375964832](https://github.com/harshit2341/Melodix/actions/runs/48375964832)](https://github.com/harshit2341/Melodix/actions/runs/48375964832) completed successfully, including `:app:assembleDebug` and the APK artifact upload step.
+**Latest debug build verified successful on 2026-12-09.** GitHub Actions run [#35](https://github.com/harshit2341/Melodix/actions/runs/48381789900) for commit `a1bb3029f1cf2d4a156004f4196c85b355d3b6ef` completed successfully, including `:app:assembleDebug` and the APK artifact upload step.
 
-Artifact: `melodix-debug-apk` (workflow artifact ID `16323531098`, approximately 24.3 MB ZIP). It is a debug build, not a signed release APK. The artifact is scheduled to expire on 2027-03-09.
+Artifact: `melodix-debug-apk` (workflow artifact ID `16323409857`, approximately 24.3 MB ZIP). It is a debug build, not a signed release APK. The artifact is scheduled to expire on 2027-03-09.
 
 A successful CI compilation does not replace installation and playback testing on physical Android devices.
 
