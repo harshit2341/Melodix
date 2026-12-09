@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import coil.compose.AsyncImage
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.VideoView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -125,17 +127,19 @@ class MainActivity : ComponentActivity() {
         val playbackPreferencesStore = PlaybackPreferencesStore(applicationContext)
         val playbackQueueStore = PlaybackQueueStore(applicationContext)
         setContent {
-            MelodixHome(
-                repository = repository,
-                guestAccess = guestAccess,
-                themeStore = themeStore,
-                playbackPreferencesStore = playbackPreferencesStore,
-                playbackQueueStore = playbackQueueStore,
-                playerProvider = { controller },
-                resolveName = ::displayName,
-                readMetadata = ::readAudioMetadata,
-                persistUriPermission = ::persistUriPermission
-            )
+            MelodixLaunchGate {
+                MelodixHome(
+                    repository = repository,
+                    guestAccess = guestAccess,
+                    themeStore = themeStore,
+                    playbackPreferencesStore = playbackPreferencesStore,
+                    playbackQueueStore = playbackQueueStore,
+                    playerProvider = { controller },
+                    resolveName = ::displayName,
+                    readMetadata = ::readAudioMetadata,
+                    persistUriPermission = ::persistUriPermission
+                )
+            }
         }
     }
 
@@ -200,6 +204,43 @@ private fun playbackErrorGuidance(error: androidx.media3.common.PlaybackExceptio
             "Melodix couldn't play this track. Check that the file is available and try re-importing it."
     }
     return "$guidance (Media3 error ${error.errorCode})"
+}
+
+
+private object MelodixIntroLaunchState {
+    // Process-scoped: survives Activity recreation, resets on a fresh app process.
+    var consumed = false
+}
+
+@Composable
+private fun MelodixLaunchGate(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val introResourceId = remember {
+        context.resources.getIdentifier("melodix_intro", "raw", context.packageName)
+    }
+    var showIntro by remember { mutableStateOf(!MelodixIntroLaunchState.consumed && introResourceId != 0) }
+
+    if (showIntro && introResourceId != 0) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { viewContext ->
+                VideoView(viewContext).apply {
+                    // Mark at launch so configuration changes never replay the intro.
+                    MelodixIntroLaunchState.consumed = true
+                    setVideoURI(Uri.parse("android.resource://${viewContext.packageName}/$introResourceId"))
+                    setOnPreparedListener { mediaPlayer ->
+                        mediaPlayer.setVolume(0f, 0f)
+                        start()
+                    }
+                    setOnCompletionListener { showIntro = false }
+                    setOnErrorListener { _, _, _ -> showIntro = false; true }
+                }
+            }
+        )
+    } else {
+        MelodixIntroLaunchState.consumed = true
+        content()
+    }
 }
 
 @Composable
