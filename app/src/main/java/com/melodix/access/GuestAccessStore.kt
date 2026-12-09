@@ -3,6 +3,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 private val Context.melodixGuestStore by preferencesDataStore("melodix_guest_access")
 class GuestAccessStore(private val context:Context) {
@@ -11,10 +12,8 @@ class GuestAccessStore(private val context:Context) {
     val distinctGuestTracksPlayed=context.melodixGuestStore.data.map { it[playedKey]?.size ?: 0 }
     suspend fun canStartTrack(trackId:String,registered:Boolean):Boolean {
         if(registered) return true
-        val played=context.melodixGuestStore.data.map { it[playedKey] ?: emptySet() }
-        var current=emptySet<String>()
-        played.collect { current=it; throw kotlinx.coroutines.flow.internal.AbortFlowException(kotlinx.coroutines.flow.flowOf(it)) }
-        return trackId in current || current.size < LIMIT
+        val current=context.melodixGuestStore.data.first()[playedKey] ?: emptySet()
+        return trackId in current || current.size<LIMIT
     }
     suspend fun tryRecordTrackStart(trackId:String,registered:Boolean):Boolean {
         if(registered) return true
