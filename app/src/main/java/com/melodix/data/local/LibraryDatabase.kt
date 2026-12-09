@@ -25,6 +25,7 @@ interface LibraryDao {
  @Query("DELETE FROM favourites WHERE trackId=:id") suspend fun removeFavourite(id:String)
  @Query("SELECT * FROM recently_played ORDER BY playedAt DESC") fun recentlyPlayed():Flow<List<RecentlyPlayedEntity>>
  @Query("SELECT * FROM recently_played WHERE trackId=:id LIMIT 1") suspend fun recentById(id:String):RecentlyPlayedEntity?
+ @Query("DELETE FROM recently_played") suspend fun clearHistory()
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putRecent(item:RecentlyPlayedEntity)
  @Query("SELECT * FROM playlists ORDER BY updatedAt DESC") fun playlists():Flow<List<PlaylistEntity>>
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylist(item:PlaylistEntity)
@@ -47,6 +48,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
  fun playlists()=dao.playlists()
  fun favourites()=dao.favourites()
  fun recentlyPlayed()=dao.recentlyPlayed()
+ suspend fun clearHistory()=dao.clearHistory()
  fun localAudio()=dao.localAudio()
  fun playlistTracks(id:String)=dao.playlistTracks(id)
  suspend fun saveLocalAudio(items:List<LocalAudioEntity>)=dao.saveLocalAudio(items)
