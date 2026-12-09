@@ -29,7 +29,8 @@ interface LibraryDao {
  @Query("SELECT * FROM playlists ORDER BY updatedAt DESC") fun playlists():Flow<List<PlaylistEntity>>
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylist(item:PlaylistEntity)
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") fun playlistTracks(id:String):Flow<List<PlaylistTrackEntity>>
- @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity)
+ @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity):Long
+ @Query("SELECT COUNT(*) FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun countPlaylistTrack(playlistId:String,trackId:String):Int
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String)
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:id") suspend fun clearPlaylistTracks(id:String)
  @Query("DELETE FROM playlists WHERE id=:id") suspend fun deletePlaylist(id:String)
@@ -59,7 +60,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
  suspend fun createPlaylist(name:String,id:String){
    val now=System.currentTimeMillis(); dao.putPlaylist(PlaylistEntity(id,name.trim(),now,now))
  }
- suspend fun addToPlaylist(track:PlaylistTrackEntity)=dao.putPlaylistTrack(track)
+ suspend fun addToPlaylist(track:PlaylistTrackEntity):Boolean = dao.putPlaylistTrack(track) != -1L
  suspend fun removeFromPlaylist(playlistId:String,trackId:String)=dao.removePlaylistTrack(playlistId,trackId)
  suspend fun movePlaylistTrack(playlistId:String,from:Int,to:Int){
    val rows=dao.playlistTracksOnce(playlistId).toMutableList()
