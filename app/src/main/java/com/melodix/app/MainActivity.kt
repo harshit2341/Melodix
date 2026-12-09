@@ -111,7 +111,8 @@ private data class QueueTrack(val index: Int, val title: String, val artist: Str
 
 class MainActivity : ComponentActivity() {
     private var controllerFuture: ListenableFuture<MediaController>? = null
-    private var controller: MediaController? = null
+    // Compose observes this so controls recompose as soon as the MediaController connects.
+    private var controller by mutableStateOf<MediaController?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
