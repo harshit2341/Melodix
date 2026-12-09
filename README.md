@@ -42,3 +42,8 @@ This branch now contains:
 ## Music rights
 
 Only use audio that you own or are licensed to use. No copyrighted music catalogue is bundled.
+
+
+## Build verification
+
+The development branch runs the Android debug APK build through GitHub Actions on each push. The debug APK is published as a workflow artifact after a successful build.
