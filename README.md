@@ -2,33 +2,34 @@
 
 **Tagline:** Feel Every Beat  
 **Application ID:** `com.melodix.app`  
-**Current source baseline:** 1.5.0
+**Source baseline:** recovered 3.9.0 Android implementation
 
-Melodix is a native Android music-player project built with Kotlin, Jetpack Compose, Room, DataStore and AndroidX Media3.
+Melodix is a native Android music-player project using Kotlin, Jetpack Compose, AndroidX Media3 and Room.
 
-## Current project baseline
+## Development branch
 
-The latest prepared source archive is **Melodix-Development-1.5.0.zip**. It contains the Android source project, including the app module, Kotlin sources, manifest, resources and project Gradle configuration.
+The active recovery and integration work is on `development/android-foundation`. The repository's `main` branch has not been overwritten.
 
-The repository has just been initialized. The source archive has not yet been imported into this Git repository; this README is the initial repository commit only.
+This branch now contains:
+- Recovered 3.9.0 Compose MainActivity.
+- Android Gradle project configuration (AGP 8.7.3, Kotlin 2.0.21, Java 17).
+- Media3 MediaSessionService for background playback.
+- DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
+- Room entities, DAO, database graph and local library repository.
+- Firebase email/password adapter (requires a Firebase project and private `app/google-services.json`).
+- GitHub Actions workflow intended to build a debug APK.
 
-## Features in the 1.5.0 source baseline
+## Current verification status
 
-- Import and play user-selected local audio files.
-- Background playback and Android media-session controls through Media3.
-- Room-backed local library, playlists, favourites and listening history.
-- Guest listening limit of 15 distinct tracks.
-- Firebase email/password authentication UI (requires private Firebase configuration).
-- Six built-in themes and a sleep timer.
-- Queue management, Play Next, shuffle, repeat-one and Vibe Match Autoplay.
-- Persistent playback preferences and signed-in playback queue snapshot.
+**Not yet build-verified.** This source recovery is in progress; a successful CI build and device test have not yet been confirmed. Do not treat this branch as a release APK.
 
-## Known limitations
+## Important limitations
 
 - No licensed online music catalogue or streaming provider is connected.
-- Vibe Match is a local metadata heuristic, not acoustic AI.
-- Playlist cloud sync, playlist reorder/cover editing, catalogue search, custom themes, visualizers, equalizer and licensed downloads remain unfinished.
-- No APK/AAB has been built or device-tested. Android build and release verification are still required.
+- Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
+- Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and must not be treated as a secure subscription or entitlement control.
+- The requested opening video has not yet been added to Android resources or integrated into app launch.
+- No APK/AAB has yet been confirmed as built or device-tested.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
@@ -36,9 +37,7 @@ The repository has just been initialized. The source archive has not yet been im
 - Android Studio with Android Gradle Plugin 8.7.3 support
 - JDK 17
 - Android SDK Platform 35
-- Gradle 8.9 or compatible Gradle 8.x distribution
-
-The source archive does not include a Gradle wrapper. See the source archive's README for the current setup notes.
+- Gradle 8.9
 
 ## Music rights
 
