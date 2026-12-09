@@ -31,7 +31,7 @@ A successful CI compilation does not replace installation and playback testing o
 ## Remaining integration and limitations
 
 - The one-time opening-video launch gate is implemented. The requested MP4 has **not yet** been added at `app/src/main/res/raw/melodix_intro.mp4`; until that asset is committed, the launch gate skips directly to Home.
-- The original supplied PNG app icon has **not yet** replaced the current vector approximation.
+- The supplied original Melodix icon is now integrated as a compact WebP asset for the launcher and in-app logo (256×256).
 - No licensed online music catalogue or streaming provider is connected.
 - Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
 - Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and must not be treated as a secure subscription or entitlement control.
