@@ -13,14 +13,15 @@ class GuestAccessStore(private val context:Context) {
     suspend fun canStartTrack(trackId:String,registered:Boolean):Boolean {
         if(registered) return true
         val current=context.melodixGuestStore.data.first()[playedKey] ?: emptySet()
-        return trackId in current || current.size<LIMIT
+        return GuestTrackLimitPolicy.canStart(trackId, current, LIMIT)
     }
     suspend fun tryRecordTrackStart(trackId:String,registered:Boolean):Boolean {
         if(registered) return true
         var allowed=false
         context.melodixGuestStore.edit { prefs ->
             val current=prefs[playedKey] ?: emptySet()
-            if(trackId in current || current.size<LIMIT) { prefs[playedKey]=current+trackId; allowed=true }
+            val updated=GuestTrackLimitPolicy.recordStart(trackId, current, LIMIT)
+            if(updated != null) { prefs[playedKey]=updated; allowed=true }
         }
         return allowed
     }
