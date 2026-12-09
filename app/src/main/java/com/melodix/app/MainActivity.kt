@@ -571,7 +571,7 @@ private fun MelodixHome(
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Image(painter = painterResource(id = com.melodix.app.R.drawable.melodix_logo), contentDescription = "Melodix logo", modifier = Modifier.height(42.dp))
+                        Image(painter = painterResource(id = com.melodix.app.R.drawable.melodix_brand), contentDescription = "Melodix logo", modifier = Modifier.height(42.dp))
                         Column {
                             Text("MELODIX", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
                             Text("Feel Every Beat", color = Muted, style = MaterialTheme.typography.bodySmall)
