@@ -21,7 +21,7 @@ class AuthRepository {
             .addOnCompleteListener { task ->
                 val user=task.result?.user
                 if(task.isSuccessful && user!=null) {
-                    user.sendEmailVerification().addOnCompleteListener { callback(Result.success(user)) }
+                    user.sendEmailVerification().addOnCompleteListener { verification -> if (verification.isSuccessful) callback(Result.success(user)) else callback(Result.failure(verification.exception ?: IllegalStateException("Account created, but the verification email could not be sent. Try resending it."))) }
                 } else callback(Result.failure(task.exception ?: IllegalStateException("Account creation failed")))
             }
     }
