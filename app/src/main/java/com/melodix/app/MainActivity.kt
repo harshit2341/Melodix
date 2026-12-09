@@ -856,8 +856,12 @@ private fun MelodixHome(
                                 player.shuffleModeEnabled = registered && (shuffle || playbackPreferences.shuffleEnabled)
                                 player.prepare()
                                 player.play()
+                                // Count guest starts through playlist playback too; otherwise this route bypasses the 15-track cap.
+                                guestAccess.tryRecordTrackStart(first.trackId, registered)
                                 val firstHistory = RecentlyPlayedEntity(first.trackId, first.title, first.artist, first.artworkUri, first.mediaUri)
+                                repository.recordPlay(firstHistory)
                                 selectedTrack = firstHistory
+                                isPlaying = true
                                 notice = if (registered) "${if (shuffle) "Shuffling" else "Playing"} ${tracks.size} playlist tracks" else "Playing first track. Sign in to play the full playlist queue."
                             }.onFailure { notice = "Couldn't start playlist: ${it.localizedMessage ?: "file unavailable"}" }
                         } },
