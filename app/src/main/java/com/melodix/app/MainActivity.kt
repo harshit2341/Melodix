@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.asImageBitmap
 import coil.compose.AsyncImage
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -214,6 +215,7 @@ private fun MelodixHome(
     persistUriPermission: (Uri) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val authRepository = remember { runCatching { AuthRepository() }.getOrNull() }
     var accountEmail by remember { mutableStateOf(authRepository?.currentUser?.email) }
     val playlists by repository.playlists().collectAsState(initial = emptyList())
