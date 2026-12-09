@@ -703,7 +703,7 @@ private fun MelodixHome(
                                     val results = withContext(Dispatchers.IO) {
                                         localLibrary.associate { track ->
                                             val status = try {
-                                                contentResolver.openFileDescriptor(track.uri, "r")?.use { "Available" }
+                                                context.contentResolver.openFileDescriptor(track.uri, "r")?.use { "Available" }
                                                     ?: "Unavailable · provider returned no file"
                                             } catch (cancelled: CancellationException) {
                                                 throw cancelled
@@ -1104,6 +1104,7 @@ private fun DiscoveryTrackRow(title: String, artist: String, detail: String, onC
     }
 }
 
+@Composable
 private fun HomeContent(
     localTracks: List<LocalAudioTrack>, recentTracks: List<RecentlyPlayedEntity>,
     onPlayRecommended: (LocalAudioTrack) -> Unit,
@@ -1296,6 +1297,7 @@ private fun LibraryContent(
     onRemove: (LocalAudioTrack) -> Unit,
     onRemoveSelected: (List<LocalAudioTrack>) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var browseMode by remember { mutableStateOf("Songs") }
     var selectedGroup by remember { mutableStateOf<String?>(null) }
     var sortMode by remember { mutableStateOf("Recently added") }
