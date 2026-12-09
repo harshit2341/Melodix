@@ -1,0 +1,80 @@
+package com.melodix.data.local
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName="local_audio")
+data class LocalAudioEntity(@PrimaryKey val trackId:String,val title:String,val mediaUri:String,val addedAt:Long,val artist:String?=null,val album:String?=null,val genre:String?=null)
+@Entity(tableName="favourites")
+data class FavouriteEntity(@PrimaryKey val trackId:String,val title:String,val artist:String?,val artworkUri:String?,val mediaUri:String)
+@Entity(tableName="recently_played")
+data class RecentlyPlayedEntity(@PrimaryKey val trackId:String,val title:String,val artist:String?,val artworkUri:String?,val mediaUri:String,val playedAt:Long=System.currentTimeMillis(),val playCount:Int=1)
+@Entity(tableName="playlists")
+data class PlaylistEntity(@PrimaryKey val id:String,val name:String,val createdAt:Long,val updatedAt:Long,val coverUri:String?=null)
+@Entity(tableName="playlist_tracks",primaryKeys=["playlistId","trackId"],indices=[Index("playlistId")])
+data class PlaylistTrackEntity(val playlistId:String,val trackId:String,val title:String,val artist:String?,val artworkUri:String?,val mediaUri:String,val position:Int)
+
+@Dao
+interface LibraryDao {
+ @Query("SELECT * FROM local_audio ORDER BY addedAt DESC") fun localAudio():Flow<List<LocalAudioEntity>>
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun saveLocalAudio(items:List<LocalAudioEntity>)
+ @Query("DELETE FROM local_audio WHERE trackId=:id") suspend fun removeLocalAudio(id:String)
+ @Query("SELECT * FROM favourites ORDER BY title COLLATE NOCASE") fun favourites():Flow<List<FavouriteEntity>>
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun addFavourite(item:FavouriteEntity)
+ @Query("DELETE FROM favourites WHERE trackId=:id") suspend fun removeFavourite(id:String)
+ @Query("SELECT * FROM recently_played ORDER BY playedAt DESC") fun recentlyPlayed():Flow<List<RecentlyPlayedEntity>>
+ @Query("SELECT * FROM recently_played WHERE trackId=:id LIMIT 1") suspend fun recentById(id:String):RecentlyPlayedEntity?
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putRecent(item:RecentlyPlayedEntity)
+ @Query("SELECT * FROM playlists ORDER BY updatedAt DESC") fun playlists():Flow<List<PlaylistEntity>>
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylist(item:PlaylistEntity)
+ @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") fun playlistTracks(id:String):Flow<List<PlaylistTrackEntity>>
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity)
+ @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String)
+ @Query("DELETE FROM playlist_tracks WHERE playlistId=:id") suspend fun clearPlaylistTracks(id:String)
+ @Query("DELETE FROM playlists WHERE id=:id") suspend fun deletePlaylist(id:String)
+ @Query("UPDATE playlists SET name=:name,updatedAt=:now WHERE id=:id") suspend fun renamePlaylist(id:String,name:String,now:Long)
+ @Query("UPDATE playlists SET coverUri=:uri,updatedAt=:now WHERE id=:id") suspend fun updateCover(id:String,uri:String,now:Long)
+ @Query("UPDATE playlist_tracks SET position=:to WHERE playlistId=:id AND position=:from") suspend fun setTrackPosition(id:String,from:Int,to:Int)
+ @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") suspend fun playlistTracksOnce(id:String):List<PlaylistTrackEntity>
+}
+
+@Database(entities=[LocalAudioEntity::class,FavouriteEntity::class,RecentlyPlayedEntity::class,PlaylistEntity::class,PlaylistTrackEntity::class],version=1,exportSchema=false)
+abstract class LibraryDatabase:RoomDatabase(){ abstract fun dao():LibraryDao }
+
+class LibraryRepository internal constructor(private val dao:LibraryDao) {
+ fun playlists()=dao.playlists()
+ fun favourites()=dao.favourites()
+ fun recentlyPlayed()=dao.recentlyPlayed()
+ fun localAudio()=dao.localAudio()
+ fun playlistTracks(id:String)=dao.playlistTracks(id)
+ suspend fun saveLocalAudio(items:List<LocalAudioEntity>)=dao.saveLocalAudio(items)
+ suspend fun removeLocalAudio(trackId:String)=dao.removeLocalAudio(trackId)
+ suspend fun addFavourite(item:FavouriteEntity)=dao.addFavourite(item)
+ suspend fun removeFavourite(trackId:String)=dao.removeFavourite(trackId)
+ suspend fun recordPlay(track:RecentlyPlayedEntity){
+   val old=dao.recentById(track.trackId)
+   dao.putRecent(track.copy(playedAt=System.currentTimeMillis(),playCount=(old?.playCount?:0)+1))
+ }
+ suspend fun createPlaylist(name:String,id:String){
+   val now=System.currentTimeMillis(); dao.putPlaylist(PlaylistEntity(id,name.trim(),now,now))
+ }
+ suspend fun addToPlaylist(track:PlaylistTrackEntity)=dao.putPlaylistTrack(track)
+ suspend fun removeFromPlaylist(playlistId:String,trackId:String)=dao.removePlaylistTrack(playlistId,trackId)
+ suspend fun movePlaylistTrack(playlistId:String,from:Int,to:Int){
+   val rows=dao.playlistTracksOnce(playlistId).toMutableList()
+   if(from !in rows.indices || to !in rows.indices || from==to) return
+   val moved=rows.removeAt(from); rows.add(to,moved)
+   rows.forEachIndexed { index,item -> dao.putPlaylistTrack(item.copy(position=index)) }
+ }
+ suspend fun renamePlaylist(playlistId:String,newName:String)=dao.renamePlaylist(playlistId,newName.trim(),System.currentTimeMillis())
+ suspend fun updatePlaylistCover(playlistId:String,uri:String)=dao.updateCover(playlistId,uri,System.currentTimeMillis())
+ suspend fun deletePlaylist(id:String){dao.clearPlaylistTracks(id);dao.deletePlaylist(id)}
+}
+object LibraryGraph {
+ @Volatile private var database:LibraryDatabase?=null
+ fun repository(context:Context):LibraryRepository {
+   val db=database?: synchronized(this) { database?:Room.databaseBuilder(context.applicationContext,LibraryDatabase::class.java,"melodix_library.db").fallbackToDestructiveMigration().build().also { database=it } }
+   return LibraryRepository(db.dao())
+ }
+}
