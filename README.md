@@ -8,28 +8,34 @@ Melodix is a native Android music-player project using Kotlin, Jetpack Compose, 
 
 ## Development branch
 
-The active recovery and integration work is on `development/android-foundation`. The repository's `main` branch has not been overwritten.
+The active recovery and integration work is on `development/android-foundation`. The repository's `main` branch has not been overwritten. Draft PR #1 tracks the development branch against `main`.
 
-This branch now contains:
+## Included in the current source
+
 - Recovered 3.9.0 Compose MainActivity.
 - Android Gradle project configuration (AGP 8.7.3, Kotlin 2.0.21, Java 17).
 - Media3 MediaSessionService for background playback.
 - DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
 - Room entities, DAO, database graph and local library repository.
 - Firebase email/password adapter (requires a Firebase project and private `app/google-services.json`).
-- GitHub Actions workflow intended to build a debug APK.
+- GitHub Actions workflow that compiles and publishes a debug APK artifact.
 
-## Current verification status
+## Build verification
 
-**Not yet build-verified.** This source recovery is in progress; a successful CI build and device test have not yet been confirmed. Do not treat this branch as a release APK.
+**Debug build verified successful on 2026-12-09.** GitHub Actions run [#48350753191](https://github.com/harshit2341/Melodix/actions/runs/48350753191) completed successfully, including `:app:assembleDebug` and the APK artifact upload step.
 
-## Important limitations
+Artifact: `melodix-debug-apk` (workflow artifact ID `16307869471`). It is a debug build, not a signed release APK. The artifact is scheduled to expire on 2027-03-09.
 
+A successful CI compilation does not replace installation and playback testing on physical Android devices.
+
+## Remaining integration and limitations
+
+- The requested opening video has **not yet** been added to Android resources or integrated into app launch.
+- The original supplied PNG app icon has **not yet** replaced the current vector approximation.
 - No licensed online music catalogue or streaming provider is connected.
 - Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
 - Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and must not be treated as a secure subscription or entitlement control.
-- The requested opening video has not yet been added to Android resources or integrated into app launch.
-- No APK/AAB has yet been confirmed as built or device-tested.
+- No physical-device test has yet been confirmed.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
@@ -42,8 +48,3 @@ This branch now contains:
 ## Music rights
 
 Only use audio that you own or are licensed to use. No copyrighted music catalogue is bundled.
-
-
-## Build verification
-
-The development branch runs the Android debug APK build through GitHub Actions on each push. The debug APK is published as a workflow artifact after a successful build.
