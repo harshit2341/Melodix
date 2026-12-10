@@ -91,6 +91,7 @@ import com.melodix.data.local.PlaylistTrackEntity
 import com.melodix.data.local.RecentlyPlayedEntity
 import com.melodix.settings.ThemeStore
 import com.melodix.settings.PlaybackPreferencesStore
+import com.melodix.settings.PlaybackSpeedPolicy
 import com.melodix.settings.PlaybackQueueStore
 import com.melodix.settings.PlaybackQueuePolicy
 import com.melodix.settings.SavedPlaybackQueue
