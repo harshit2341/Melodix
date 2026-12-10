@@ -50,12 +50,11 @@ class MelodixPlaybackService : MediaSessionService() {
 
     companion object {
         private val equalizerLock = Any()
-        private val allowedPresets = setOf("Flat", "Bass Boost", "Vocal", "Treble", "Rock")
         @Volatile private var activeEqualizer: Equalizer? = null
         @Volatile private var requestedPreset = "Flat"
 
         fun applyEqualizerPreset(preset: String) {
-            requestedPreset = preset.takeIf { it in allowedPresets } ?: "Flat"
+            requestedPreset = EqualizerPresetPolicy.normalizePreset(preset)
             synchronized(equalizerLock) {
                 activeEqualizer?.let { eq -> runCatching { applyPresetLevels(eq, requestedPreset) } }
             }

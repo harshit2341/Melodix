@@ -25,11 +25,12 @@ class PlaybackPreferencesStore(private val context:Context) {
     }
     val preferences:Flow<PlaybackPreferences> = context.melodixPlaybackDataStore.data.map { p ->
         PlaybackPreferences(p[Keys.shuffle]?:false,p[Keys.repeatOne]?:false,p[Keys.vibe]?:true,
-            PlaybackSpeedPolicy.normalize(p[Keys.speed]?:1f),p[Keys.eq]?: "Flat")
+            PlaybackSpeedPolicy.normalize(p[Keys.speed]?:1f),
+            EqualizerPresetPolicy.normalizePreset(p[Keys.eq]))
     }
     suspend fun setShuffleEnabled(v:Boolean){context.melodixPlaybackDataStore.edit{it[Keys.shuffle]=v}}
     suspend fun setRepeatOneEnabled(v:Boolean){context.melodixPlaybackDataStore.edit{it[Keys.repeatOne]=v}}
     suspend fun setVibeAutoplayEnabled(v:Boolean){context.melodixPlaybackDataStore.edit{it[Keys.vibe]=v}}
     suspend fun setPlaybackSpeed(v:Float){context.melodixPlaybackDataStore.edit{it[Keys.speed]=PlaybackSpeedPolicy.normalize(v)}}
-    suspend fun setEqualizerPreset(v:String){context.melodixPlaybackDataStore.edit{it[Keys.eq]=v.takeIf{n->n in setOf("Flat","Bass Boost","Vocal","Treble","Rock")}?:"Flat"}}
+    suspend fun setEqualizerPreset(v:String){context.melodixPlaybackDataStore.edit{it[Keys.eq]=EqualizerPresetPolicy.normalizePreset(v)}}
 }

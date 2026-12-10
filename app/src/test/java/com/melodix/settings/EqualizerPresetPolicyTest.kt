@@ -21,10 +21,24 @@ class EqualizerPresetPolicyTest {
     }
 
     @Test fun unknownPresetFallsBackToFlat() {
+        assertEquals("Flat", EqualizerPresetPolicy.normalizePreset("not-a-preset"))
         assertEquals(
             EqualizerPresetPolicy.levelsFor("Flat", 5, -1000, 1000),
             EqualizerPresetPolicy.levelsFor("not-a-preset", 5, -1000, 1000)
         )
+    }
+
+    @Test fun nullAndBlankPresetsFallBackToFlat() {
+        assertEquals("Flat", EqualizerPresetPolicy.normalizePreset(null))
+        assertEquals("Flat", EqualizerPresetPolicy.normalizePreset(""))
+        assertEquals("Flat", EqualizerPresetPolicy.normalizePreset("   "))
+    }
+
+    @Test fun supportedPresetsAreStableAndComplete() {
+        assertEquals(setOf("Flat", "Bass Boost", "Vocal", "Treble", "Rock"), EqualizerPresetPolicy.supportedPresets)
+        EqualizerPresetPolicy.supportedPresets.forEach {
+            assertEquals(it, EqualizerPresetPolicy.normalizePreset(it))
+        }
     }
 
     @Test fun invalidBandCountReturnsEmptyList() {

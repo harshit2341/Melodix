@@ -13,9 +13,14 @@ internal object EqualizerPresetPolicy {
         "Rock" to listOf(4, 2, -1, 2, 4)
     )
 
+    val supportedPresets: Set<String> = curves.keys
+
+    fun normalizePreset(preset: String?): String =
+        preset?.takeIf { it in supportedPresets } ?: "Flat"
+
     fun levelsFor(preset: String, bandCount: Int, minLevel: Int, maxLevel: Int): List<Short> {
         if (bandCount <= 0) return emptyList()
-        val curve = curves[preset] ?: curves.getValue("Flat")
+        val curve = curves[normalizePreset(preset)] ?: curves.getValue("Flat")
         val low = minOf(minLevel, maxLevel)
         val high = maxOf(minLevel, maxLevel)
         return (0 until bandCount).map { band ->
