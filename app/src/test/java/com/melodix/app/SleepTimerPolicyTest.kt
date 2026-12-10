@@ -18,4 +18,10 @@ class SleepTimerPolicyTest {
     @Test fun rejectsUnlistedDurations() {
         assertNull(SleepTimerPolicy.delayMillis(17))
     }
+    @Test fun convertsMaximumAllowedDurationExactly() {
+        assertEquals(5_400_000L, SleepTimerPolicy.delayMillis(90))
+    }
+    @Test fun rejectsValuesAboveMaximum() {
+        assertNull(SleepTimerPolicy.delayMillis(91))
+    }
 }

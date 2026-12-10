@@ -19,4 +19,10 @@ class PlaybackSeekPolicyTest {
     @Test fun handlesLargePositiveDeltaWithoutOverflow() {
         assertEquals(1000L, PlaybackSeekPolicy.target(900L, 1000L, Long.MAX_VALUE))
     }
+    @Test fun handlesMinimumNegativeDeltaWithoutOverflow() {
+        assertEquals(0L, PlaybackSeekPolicy.target(900L, 1000L, Long.MIN_VALUE))
+    }
+    @Test fun clampsNegativeSliderValuesToZero() {
+        assertEquals(0L, PlaybackSeekPolicy.clamp(-500L, 1000L))
+    }
 }
