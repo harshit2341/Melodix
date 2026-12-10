@@ -40,6 +40,28 @@ interface LibraryDao {
  @Query("UPDATE playlists SET coverUri=:uri,updatedAt=:now WHERE id=:id") suspend fun updateCover(id:String,uri:String,now:Long)
  @Query("UPDATE playlist_tracks SET position=:to WHERE playlistId=:id AND position=:from") suspend fun setTrackPosition(id:String,from:Int,to:Int)
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") suspend fun playlistTracksOnce(id:String):List<PlaylistTrackEntity>
+ @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlistId=:id") suspend fun nextPlaylistPosition(id:String):Int
+ @Query("UPDATE playlists SET updatedAt=:now WHERE id=:id") suspend fun touchPlaylist(id:String,now:Long)
+ @Transaction
+ suspend fun appendPlaylistTrack(track:PlaylistTrackEntity):Boolean {
+   if(countPlaylistTrack(track.playlistId,track.trackId)>0) return false
+   val inserted=putPlaylistTrack(track.copy(position=nextPlaylistPosition(track.playlistId))) != -1L
+   if(inserted) touchPlaylist(track.playlistId,System.currentTimeMillis())
+   return inserted
+ }
+ @Transaction
+ suspend fun removePlaylistTrackAndTouch(playlistId:String,trackId:String) {
+   removePlaylistTrack(playlistId,trackId)
+   touchPlaylist(playlistId,System.currentTimeMillis())
+ }
+ @Transaction
+ suspend fun reorderPlaylistTracks(playlistId:String,from:Int,to:Int) {
+   val rows=playlistTracksOnce(playlistId).toMutableList()
+   if(from !in rows.indices || to !in rows.indices || from==to) return
+   val moved=rows.removeAt(from); rows.add(to,moved)
+   rows.forEachIndexed { index,item -> updatePlaylistTrack(item.copy(position=index)) }
+   touchPlaylist(playlistId,System.currentTimeMillis())
+ }
 }
 
 @Database(entities=[LocalAudioEntity::class,FavouriteEntity::class,RecentlyPlayedEntity::class,PlaylistEntity::class,PlaylistTrackEntity::class],version=1,exportSchema=false)
@@ -63,14 +85,9 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
  suspend fun createPlaylist(name:String,id:String){
    val now=System.currentTimeMillis(); dao.putPlaylist(PlaylistEntity(id,name.trim(),now,now))
  }
- suspend fun addToPlaylist(track:PlaylistTrackEntity):Boolean = dao.putPlaylistTrack(track) != -1L
- suspend fun removeFromPlaylist(playlistId:String,trackId:String)=dao.removePlaylistTrack(playlistId,trackId)
- suspend fun movePlaylistTrack(playlistId:String,from:Int,to:Int){
-   val rows=dao.playlistTracksOnce(playlistId).toMutableList()
-   if(from !in rows.indices || to !in rows.indices || from==to) return
-   val moved=rows.removeAt(from); rows.add(to,moved)
-   rows.forEachIndexed { index,item -> dao.updatePlaylistTrack(item.copy(position=index)) }
- }
+ suspend fun addToPlaylist(track:PlaylistTrackEntity):Boolean = dao.appendPlaylistTrack(track)
+ suspend fun removeFromPlaylist(playlistId:String,trackId:String)=dao.removePlaylistTrackAndTouch(playlistId,trackId)
+ suspend fun movePlaylistTrack(playlistId:String,from:Int,to:Int)=dao.reorderPlaylistTracks(playlistId,from,to)
  suspend fun renamePlaylist(playlistId:String,newName:String)=dao.renamePlaylist(playlistId,newName.trim(),System.currentTimeMillis())
  suspend fun updatePlaylistCover(playlistId:String,uri:String)=dao.updateCover(playlistId,uri,System.currentTimeMillis())
  suspend fun deletePlaylist(id:String){dao.clearPlaylistTracks(id);dao.deletePlaylist(id)}
