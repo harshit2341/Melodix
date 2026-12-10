@@ -2,33 +2,41 @@
 
 **Tagline:** Feel Every Beat  
 **Application ID:** `com.melodix.app`  
-**Current source baseline:** 1.5.0
+**Source baseline:** recovered 3.9.0 Android implementation
 
-Melodix is a native Android music-player project built with Kotlin, Jetpack Compose, Room, DataStore and AndroidX Media3.
+Melodix is a native Android music-player project using Kotlin, Jetpack Compose, AndroidX Media3 and Room.
 
-## Current project baseline
+## Development branch
 
-The latest prepared source archive is **Melodix-Development-1.5.0.zip**. It contains the Android source project, including the app module, Kotlin sources, manifest, resources and project Gradle configuration.
+The active recovery and integration work is on `development/android-foundation`. The repository's `main` branch has not been overwritten. Draft PR #1 tracks the development branch against `main`.
 
-The repository has just been initialized. The source archive has not yet been imported into this Git repository; this README is the initial repository commit only.
+## Included in the current source
 
-## Features in the 1.5.0 source baseline
+- Recovered 3.9.0 Compose MainActivity with Home, Discover, Library, playlists, queue, history, themes and account screens.
+- Android Gradle project configuration (AGP 8.7.3, Kotlin 2.0.21, Java 17).
+- Media3 MediaSessionService for background playback.
+- DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
+- Room entities, DAO, database graph and local library repository.
+- Firebase email/password adapter with a conditional Google Services Gradle plugin (requires a Firebase project and private `app/google-services.json`).
+- GitHub Actions workflow for unit tests, debug APK compilation, release-variant compilation and artifact publishing.
+- Unit-tested policies for authentication input validation, library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
 
-- Import and play user-selected local audio files.
-- Background playback and Android media-session controls through Media3.
-- Room-backed local library, playlists, favourites and listening history.
-- Guest listening limit of 15 distinct tracks.
-- Firebase email/password authentication UI (requires private Firebase configuration).
-- Six built-in themes and a sleep timer.
-- Queue management, Play Next, shuffle, repeat-one and Vibe Match Autoplay.
-- Persistent playback preferences and signed-in playback queue snapshot.
+## Latest verified CI build
 
-## Known limitations
+GitHub Actions run [#110](https://github.com/harshit2341/Melodix/actions/runs/48563298636) completed successfully for commit `8fa5694a0851b9e904c5aa4f465921d25c68b418`. It passed `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:assembleRelease`, and uploaded both `melodix-debug-apk` and `melodix-release-unsigned-apk` artifacts.
 
+The Debug APK is signed with the Android debug key and is the current install/test build. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
+
+## Remaining integration and limitations
+
+- The opening-video launch gate is implemented and the repository contains `app/src/main/res/raw/melodix_intro.mp4`. The launch gate is intended to play the bundled resource before Home and fall through to Home if playback fails. Its equivalence to the originally uploaded `1000051610.mp4` and real-device playback are not verified.
+- The supplied Melodix icon is integrated as a compact WebP asset.
 - No licensed online music catalogue or streaming provider is connected.
-- Vibe Match is a local metadata heuristic, not acoustic AI.
-- Playlist cloud sync, playlist reorder/cover editing, catalogue search, custom themes, visualizers, equalizer and licensed downloads remain unfinished.
-- No APK/AAB has been built or device-tested. Android build and release verification are still required.
+- Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
+- Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and is not secure subscription enforcement.
+- Cloud playlist sync is not connected.
+- No physical-device test has been confirmed.
+- A signed release requires a privately managed signing key and credentials; do not commit them to GitHub.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
@@ -36,9 +44,7 @@ The repository has just been initialized. The source archive has not yet been im
 - Android Studio with Android Gradle Plugin 8.7.3 support
 - JDK 17
 - Android SDK Platform 35
-- Gradle 8.9 or compatible Gradle 8.x distribution
-
-The source archive does not include a Gradle wrapper. See the source archive's README for the current setup notes.
+- Gradle 8.9
 
 ## Music rights
 
