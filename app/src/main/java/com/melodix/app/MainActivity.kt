@@ -754,16 +754,12 @@ private fun MelodixHome(
                                     val results = withContext(Dispatchers.IO) {
                                         localLibrary.associate { track ->
                                             val status = try {
-                                                context.contentResolver.openFileDescriptor(track.uri, "r")?.use { "Available" }
-                                                    ?: "Unavailable · provider returned no file"
+                                                context.contentResolver.openFileDescriptor(track.uri, "r")?.use { LibraryScanPolicy.AVAILABLE }
+                                                    ?: LibraryScanPolicy.PROVIDER_EMPTY
                                             } catch (cancelled: CancellationException) {
                                                 throw cancelled
-                                            } catch (_: SecurityException) {
-                                                "Permission lost · re-import"
-                                            } catch (_: java.io.FileNotFoundException) {
-                                                "File missing · re-import"
-                                            } catch (_: Exception) {
-                                                "Unreadable · check file"
+                                            } catch (error: Exception) {
+                                                LibraryScanPolicy.statusForFailure(error)
                                             }
                                             track.id to status
                                         }
@@ -991,11 +987,11 @@ private fun MelodixHome(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Pause playback automatically after:")
-                    listOf(15, 30, 45, 60, 90).forEach { minutes ->
+                    SleepTimerPolicy.allowedMinutes.forEach { minutes ->
                         TextButton(onClick = {
                             sleepTimerJob?.cancel()
                             sleepTimerJob = scope.launch {
-                                delay(minutes * 60_000L)
+                                delay(SleepTimerPolicy.delayMillis(minutes) ?: return@launch)
                                 playerProvider()?.pause()
                                 isPlaying = false
                                 notice = "Sleep timer finished — playback paused"
