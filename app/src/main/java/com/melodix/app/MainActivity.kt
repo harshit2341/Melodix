@@ -642,8 +642,13 @@ private fun MelodixHome(
                                 val item = MediaItem.Builder().setUri(Uri.parse(track.mediaUri)).setMediaMetadata(
                                     MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist ?: "Unknown artist").build()
                                 ).build()
-                                player.setMediaItem(item); player.prepare(); player.play()
-                                guestAccess.tryRecordTrackStart(track.trackId, registered)
+                                player.setMediaItem(item); player.prepare()
+                                if (!guestAccess.tryRecordTrackStart(track.trackId, registered)) {
+                                    player.pause()
+                                    notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                    return@runCatching
+                                }
+                                player.play()
                                 repository.recordPlay(track); selectedTrack = track; isPlaying = true
                                 notice = "Playing ${track.title}"
                             }.onFailure { notice = "This audio file may need to be re-imported." } }
@@ -992,8 +997,13 @@ private fun MelodixHome(
                                     val player = playerProvider() ?: error("Player is not ready")
                                     val item = MediaItem.Builder().setUri(Uri.parse(track.mediaUri))
                                         .setMediaMetadata(MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist).build()).build()
-                                    player.setMediaItem(item); player.prepare(); player.play()
-                                    guestAccess.tryRecordTrackStart(track.trackId, registered)
+                                    player.setMediaItem(item); player.prepare()
+                                    if (!guestAccess.tryRecordTrackStart(track.trackId, registered)) {
+                                        player.pause()
+                                        notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                        return@runCatching
+                                    }
+                                    player.play()
                                     repository.recordPlay(track)
                                     selectedTrack = track
                                     notice = "Playing ${track.title}"
