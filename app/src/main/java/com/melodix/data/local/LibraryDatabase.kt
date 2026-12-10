@@ -99,10 +99,12 @@ interface LibraryDao {
  }
  @Transaction
  suspend fun reorderPlaylistTracks(playlistId:String,from:Int,to:Int) {
-   val rows=playlistTracksOnce(playlistId).toMutableList()
-   if(from !in rows.indices || to !in rows.indices || from==to) return
-   val moved=rows.removeAt(from); rows.add(to,moved)
-   rows.forEachIndexed { index,item -> setPlaylistTrackPosition(playlistId,item.trackId,index) }
+   val rows=playlistTracksOnce(playlistId)
+   val reorderedIds=PlaylistOrderPolicy.reorder(rows.map { it.trackId },from,to)
+   if(reorderedIds == rows.map { it.trackId }) return
+   PlaylistOrderPolicy.positions(reorderedIds).forEach { (trackId,position) ->
+     setPlaylistTrackPosition(playlistId,trackId,position)
+   }
    touchPlaylist(playlistId,System.currentTimeMillis())
  }
 }
@@ -150,7 +152,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
 object LibraryGraph {
  @Volatile private var database:LibraryDatabase?=null
  fun repository(context:Context):LibraryRepository {
-   val db=database?: synchronized(this) { database?:Room.databaseBuilder(context.applicationContext,LibraryDatabase::class.java,"melodix_library.db").addMigrations(LibraryDatabase.MIGRATION_1_2).fallbackToDestructiveMigration().build().also { database=it } }
+   val db=database?: synchronized(this) { database?:Room.databaseBuilder(context.applicationContext,LibraryDatabase::class.java,"melodix_library.db").addMigrations(LibraryDatabase.MIGRATION_1_2).fallbackToDestructiveMigrationOnDowngrade().build().also { database=it } }
    return LibraryRepository(db.dao())
  }
 }
