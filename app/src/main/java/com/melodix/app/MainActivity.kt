@@ -200,37 +200,25 @@ private fun MelodixLaunchGate(content: @Composable () -> Unit) {
     val introResourceId = remember {
         context.resources.getIdentifier("melodix_intro", "raw", context.packageName)
     }
-    // rememberSaveable survives Activity recreation, but resets for a fresh launcher entry.
-    var introStarted by rememberSaveable { mutableStateOf(false) }
-    val showIntro = IntroLaunchPolicy.shouldPlay(introStarted, introResourceId != 0)
+    // This state is fresh on a new launcher entry and saved across Activity recreation.
+    var introFinished by rememberSaveable { mutableStateOf(false) }
+    val showIntro = IntroLaunchPolicy.shouldPlay(introFinished, introResourceId != 0)
 
     if (showIntro) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 VideoView(viewContext).apply {
-                    introStarted = true
                     setVideoURI(Uri.parse("android.resource://${viewContext.packageName}/$introResourceId"))
                     setOnPreparedListener { mediaPlayer ->
                         mediaPlayer.setVolume(0f, 0f)
                         start()
                     }
-                    setOnCompletionListener { introStarted = true; /* Compose switches to Home below. */ }
-                    setOnErrorListener { _, _, _ -> introStarted = true; true }
-                }
-            },
-            update = { videoView ->
-                if (introStarted && !videoView.isPlaying && videoView.currentPosition > 0) {
-                    // A completed/failed intro is replaced by Home on the next recomposition.
+                    setOnCompletionListener { introFinished = true }
+                    setOnErrorListener { _, _, _ -> introFinished = true; true }
                 }
             }
         )
-        LaunchedEffect(introStarted) {
-            if (introStarted) {
-                // VideoView completion/error callbacks drive the transition through this state.
-            }
-        }
-        if (introStarted && introResourceId == 0) content()
     } else {
         content()
     }
