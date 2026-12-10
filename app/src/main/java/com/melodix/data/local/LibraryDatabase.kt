@@ -38,7 +38,7 @@ interface LibraryDao {
  @Query("DELETE FROM recently_played") suspend fun clearHistory()
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putRecent(item:RecentlyPlayedEntity)
  @Query("SELECT * FROM playlists ORDER BY updatedAt DESC") fun playlists():Flow<List<PlaylistEntity>>
- @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putPlaylist(item:PlaylistEntity)
+ @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun insertPlaylist(item:PlaylistEntity):Long
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") fun playlistTracks(id:String):Flow<List<PlaylistTrackEntity>>
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity):Long
  @Update suspend fun updatePlaylistTrack(item:PlaylistTrackEntity)
@@ -46,9 +46,26 @@ interface LibraryDao {
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String)
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:id") suspend fun clearPlaylistTracks(id:String)
  @Query("DELETE FROM playlists WHERE id=:id") suspend fun deletePlaylist(id:String)
- @Query("UPDATE playlists SET name=:name,updatedAt=:now WHERE id=:id") suspend fun renamePlaylist(id:String,name:String,now:Long)
+ @Query("SELECT COUNT(*) FROM playlists WHERE name = :name COLLATE NOCASE") suspend fun countPlaylistName(name:String):Int
+ @Query("SELECT COUNT(*) FROM playlists WHERE name = :name COLLATE NOCASE AND id != :id") suspend fun countOtherPlaylistNames(name:String,id:String):Int
+ @Query("UPDATE playlists SET name=:name,updatedAt=:now WHERE id=:id") suspend fun renamePlaylist(id:String,name:String,now:Long):Int
  @Query("UPDATE playlists SET coverUri=:uri,updatedAt=:now WHERE id=:id") suspend fun updateCover(id:String,uri:String,now:Long)
  @Query("UPDATE playlist_tracks SET position=:to WHERE playlistId=:id AND position=:from") suspend fun setTrackPosition(id:String,from:Int,to:Int)
+ @Transaction
+ suspend fun createPlaylistIfAvailable(item:PlaylistEntity):Boolean {
+   if(countPlaylistName(item.name)>0) return false
+   return insertPlaylist(item) != -1L
+ }
+ @Transaction
+ suspend fun renamePlaylistIfAvailable(id:String,name:String,now:Long):Boolean {
+   if(countOtherPlaylistNames(name,id)>0) return false
+   return renamePlaylist(id,name,now)>0
+ }
+ @Transaction
+ suspend fun deletePlaylistAndTracks(id:String) {
+   clearPlaylistTracks(id)
+   deletePlaylist(id)
+ }
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") suspend fun playlistTracksOnce(id:String):List<PlaylistTrackEntity>
  @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlistId=:id") suspend fun nextPlaylistPosition(id:String):Int
  @Query("UPDATE playlists SET updatedAt=:now WHERE id=:id") suspend fun touchPlaylist(id:String,now:Long)
@@ -102,15 +119,20 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
    val old=dao.recentById(track.trackId)
    dao.putRecent(track.copy(playedAt=System.currentTimeMillis(),playCount=(old?.playCount?:0)+1))
  }
- suspend fun createPlaylist(name:String,id:String){
-   val now=System.currentTimeMillis(); dao.putPlaylist(PlaylistEntity(id,name.trim(),now,now))
+ suspend fun createPlaylist(name:String,id:String):Boolean {
+   val normalized=PlaylistNamePolicy.normalize(name) ?: return false
+   val now=System.currentTimeMillis()
+   return dao.createPlaylistIfAvailable(PlaylistEntity(id,normalized,now,now))
  }
  suspend fun addToPlaylist(track:PlaylistTrackEntity):Boolean = dao.appendPlaylistTrack(track)
  suspend fun removeFromPlaylist(playlistId:String,trackId:String)=dao.removePlaylistTrackAndTouch(playlistId,trackId)
  suspend fun movePlaylistTrack(playlistId:String,from:Int,to:Int)=dao.reorderPlaylistTracks(playlistId,from,to)
- suspend fun renamePlaylist(playlistId:String,newName:String)=dao.renamePlaylist(playlistId,newName.trim(),System.currentTimeMillis())
+ suspend fun renamePlaylist(playlistId:String,newName:String):Boolean {
+   val normalized=PlaylistNamePolicy.normalize(newName) ?: return false
+   return dao.renamePlaylistIfAvailable(playlistId,normalized,System.currentTimeMillis())
+ }
  suspend fun updatePlaylistCover(playlistId:String,uri:String)=dao.updateCover(playlistId,uri,System.currentTimeMillis())
- suspend fun deletePlaylist(id:String){dao.clearPlaylistTracks(id);dao.deletePlaylist(id)}
+ suspend fun deletePlaylist(id:String)=dao.deletePlaylistAndTracks(id)
 }
 object LibraryGraph {
  @Volatile private var database:LibraryDatabase?=null
