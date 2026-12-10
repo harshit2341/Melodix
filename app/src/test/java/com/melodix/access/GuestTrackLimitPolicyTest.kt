@@ -46,4 +46,22 @@ class GuestTrackLimitPolicyTest {
         assertFalse(GuestTrackLimitPolicy.canStart("track-3", played, 2))
         assertEquals(setOf("track-1", "track-2"), played)
     }
+
+    @Test fun trimsLegacyIdsAndRemovesBlankEntriesBeforeCounting() {
+        val legacy = setOf(" track-1 ", "track-1", "", "   ", "track-2")
+        assertEquals(2, GuestTrackLimitPolicy.countDistinct(legacy))
+        assertTrue(GuestTrackLimitPolicy.canStart("track-1", legacy, 2))
+        assertFalse(GuestTrackLimitPolicy.canStart("track-3", legacy, 2))
+    }
+
+    @Test fun recordStartPersistsCanonicalizedLegacyIds() {
+        val legacy = setOf(" track-1 ", "", "track-2")
+        assertEquals(setOf("track-1", "track-2", "track-3"),
+            GuestTrackLimitPolicy.recordStart(" track-3 ", legacy, 3))
+    }
+
+    @Test fun blankTrackIdsCannotConsumeQuota() {
+        assertFalse(GuestTrackLimitPolicy.canStart("   ", emptySet(), 15))
+        assertNull(GuestTrackLimitPolicy.recordStart("   ", emptySet(), 15))
+    }
 }
