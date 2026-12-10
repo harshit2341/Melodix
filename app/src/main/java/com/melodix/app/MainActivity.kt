@@ -1,5 +1,8 @@
 package com.melodix.app
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.ComponentName
 import android.net.Uri
 import android.os.Bundle
@@ -205,6 +208,18 @@ private fun MelodixLaunchGate(content: @Composable () -> Unit) {
     // This state is fresh on a new launcher entry and saved across Activity recreation.
     var introFinished by rememberSaveable { mutableStateOf(false) }
     val showIntro = IntroLaunchPolicy.shouldPlay(introFinished, introResourceId != 0)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Playback remains available if notifications are declined. */ }
+
+    LaunchedEffect(showIntro) {
+        if (!showIntro && NotificationPermissionPolicy.shouldRequest(
+                Build.VERSION.SDK_INT,
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            )) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     if (showIntro) {
         AndroidView(
