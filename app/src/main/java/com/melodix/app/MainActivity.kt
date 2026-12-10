@@ -1888,7 +1888,9 @@ private fun AccountContent(
                 }) { Text("Create account") }
             }
             TextButton(enabled = !busy, onClick = {
+                busy = true
                 authRepository.sendPasswordReset(inputEmail) { result ->
+                    busy = false
                     result.onSuccess { onNotice("Password reset email sent") }
                         .onFailure { onNotice(it.localizedMessage ?: "Could not send reset email") }
                 }
