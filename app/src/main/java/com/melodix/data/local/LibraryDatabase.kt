@@ -43,7 +43,8 @@ interface LibraryDao {
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun putPlaylistTrack(item:PlaylistTrackEntity):Long
  @Update suspend fun updatePlaylistTrack(item:PlaylistTrackEntity)
  @Query("SELECT COUNT(*) FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun countPlaylistTrack(playlistId:String,trackId:String):Int
- @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String)
+ @Query("DELETE FROM playlist_tracks WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun removePlaylistTrack(playlistId:String,trackId:String):Int
+ @Query("UPDATE playlist_tracks SET position=:position WHERE playlistId=:playlistId AND trackId=:trackId") suspend fun setPlaylistTrackPosition(playlistId:String,trackId:String,position:Int)
  @Query("DELETE FROM playlist_tracks WHERE playlistId=:id") suspend fun clearPlaylistTracks(id:String)
  @Query("DELETE FROM playlists WHERE id=:id") suspend fun deletePlaylist(id:String)
  @Query("SELECT COUNT(*) FROM playlists WHERE name = :name COLLATE NOCASE") suspend fun countPlaylistName(name:String):Int
