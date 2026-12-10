@@ -623,8 +623,13 @@ private fun MelodixHome(
                                     MediaMetadata.Builder().setTitle(audio.title).setArtist(audio.artist ?: "Unknown artist").setAlbumTitle(audio.album).build()
                                 ).build() }
                                 player.setMediaItems(items, playable.indexOfFirst { it.id == track.id }.coerceAtLeast(0), 0L)
-                                player.prepare(); player.play()
-                                guestAccess.tryRecordTrackStart(track.id, registered)
+                                player.prepare()
+                                if (!guestAccess.tryRecordTrackStart(track.id, registered)) {
+                                    player.pause()
+                                    notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                    return@runCatching
+                                }
+                                player.play()
                                 val entry = RecentlyPlayedEntity(track.id, track.title, track.artist ?: "Unknown artist", null, track.uri.toString())
                                 repository.recordPlay(entry); selectedTrack = entry; isPlaying = true
                                 notice = "Playing ${track.title}"
@@ -657,8 +662,13 @@ private fun MelodixHome(
                                     MediaMetadata.Builder().setTitle(audio.title).setArtist(audio.artist ?: "Unknown artist").setAlbumTitle(audio.album).build()
                                 ).build() }
                                 player.setMediaItems(items, playable.indexOfFirst { it.id == track.id }.coerceAtLeast(0), 0L)
-                                player.prepare(); player.play()
-                                guestAccess.tryRecordTrackStart(track.id, registered)
+                                player.prepare()
+                                if (!guestAccess.tryRecordTrackStart(track.id, registered)) {
+                                    player.pause()
+                                    notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                    return@runCatching
+                                }
+                                player.play()
                                 val entry = RecentlyPlayedEntity(track.id, track.title, track.artist ?: "Unknown artist", null, track.uri.toString())
                                 repository.recordPlay(entry); selectedTrack = entry; isPlaying = true
                                 notice = "Playing ${track.title}"
@@ -918,8 +928,13 @@ private fun MelodixHome(
                                     val uri = Uri.parse(track.mediaUri)
                                     val item = MediaItem.Builder().setMediaId("playlist:${track.trackId}").setUri(uri).setMediaMetadata(MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist).build()).build()
                                     player.setMediaItem(item)
-                                    player.prepare(); player.play()
-                                    guestAccess.tryRecordTrackStart(track.trackId, registered)
+                                    player.prepare()
+                                    if (!guestAccess.tryRecordTrackStart(track.trackId, registered)) {
+                                        player.pause()
+                                        notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                        return@runCatching
+                                    }
+                                    player.play()
                                     val recentTrack = RecentlyPlayedEntity(track.trackId, track.title, track.artist, track.artworkUri, track.mediaUri)
                                     repository.recordPlay(recentTrack)
                                     selectedTrack = recentTrack
@@ -950,9 +965,12 @@ private fun MelodixHome(
                                 player.setMediaItems(items)
                                 player.shuffleModeEnabled = registered && (shuffle || playbackPreferences.shuffleEnabled)
                                 player.prepare()
+                                if (!guestAccess.tryRecordTrackStart(first.trackId, registered)) {
+                                    player.pause()
+                                    notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                    return@runCatching
+                                }
                                 player.play()
-                                // Count guest starts through playlist playback too; otherwise this route bypasses the 15-track cap.
-                                guestAccess.tryRecordTrackStart(first.trackId, registered)
                                 val firstHistory = RecentlyPlayedEntity(first.trackId, first.title, first.artist, first.artworkUri, first.mediaUri)
                                 repository.recordPlay(firstHistory)
                                 selectedTrack = firstHistory
