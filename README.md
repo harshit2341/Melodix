@@ -12,33 +12,35 @@ The active recovery and integration work is on `development/android-foundation`.
 
 ## Included in the current source
 
-- Recovered 3.9.0 Compose MainActivity with Home, Discover, Library, playlists, queue, history, themes and account screens.
-- Android Gradle project configuration (AGP 8.7.3, Kotlin 2.0.21, Java 17).
-- Media3 MediaSessionService for background playback, with media-playback foreground-service, wake-lock and notification permission declarations.
-- DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
-- Room entities, DAO, database graph and local library repository.
-- Firebase email/password adapter with a conditional Google Services Gradle plugin (requires a Firebase project and private `app/google-services.json`).
-- GitHub Actions workflow for debug/release unit tests, debug/release APK compilation, APK alignment/signature checks and artifact publishing.
-- Unit-tested policies for authentication input validation, library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
+- Compose screens for Home, Discover, Library, playlists, queue, history, themes and account.
+- Media3 `MediaSessionService` for background playback.
+- DataStore-backed shuffle, repeat, Vibe Autoplay, playback speed, equalizer preset, queue snapshot, theme and guest track counter.
+- Device-adaptive equalizer curves with safe preset normalization and playback-service integration.
+- Room local library database and repository.
+- Firebase email/password adapter (requires private Firebase configuration).
+- Intro launch gate and bundled intro video resource.
+- GitHub Actions for debug/release unit tests, Android lint, APK builds, APK alignment/signature checks and artifact publishing.
+- Unit-tested policies for authentication input, library metadata/search/scanning, playlists, history, queue restoration, playback errors/seeking/speed, sleep timer, equalizer presets, intro launch and guest track limits.
 
-## Latest verified CI build
+## Build verification
 
-GitHub Actions run [#112](https://github.com/harshit2341/Melodix/actions/runs/48569025447) completed successfully for commit `aa22efe486708fc3086ef9dbd287ce2a8837ec42`. It passed debug and release unit tests, built both APK variants, verified APK alignment, verified the debug APK signature, and uploaded both artifacts.
+The last documented fully successful baseline is [CI run #112](https://github.com/harshit2341/Melodix/actions/runs/48569025447), which passed debug/release unit tests, built both APK variants, checked APK alignment, verified the debug APK signature and uploaded artifacts.
 
-The Debug APK is signed with the Android debug key and is the current install/test build. The unsigned Release APK is retained for compile validation only. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
+Subsequent commits have added more code and tests. Their CI results must be checked against the exact commit before treating the current branch as verified. The latest workflow also runs Android lint and uploads its report.
+
+A Debug APK is signed with the Android debug key and is for installation/testing. The Release APK produced by CI is unsigned and is not a production-ready or Play Store-ready deliverable. Physical-device installation and playback testing remain necessary.
 
 ## Remaining integration and limitations
 
-- The opening-video launch gate is implemented and the repository contains `app/src/main/res/raw/melodix_intro.mp4`. The launch gate is intended to play the bundled resource before Home and fall through to Home if playback fails. Its equivalence to the originally uploaded `1000051610.mp4` and real-device playback are not verified.
-- The supplied Melodix icon is integrated as a compact WebP asset.
+- The intro launch gate plays the bundled `app/src/main/res/raw/melodix_intro.mp4` before Home and falls through to Home if playback fails. Its equivalence to the originally uploaded `1000051610.mp4` and real-device playback are not verified.
 - No licensed online music catalogue or streaming provider is connected.
-- Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
-- Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and is not secure subscription enforcement.
+- Firebase authentication requires a private `app/google-services.json` and Email/Password enabled in Firebase Console.
+- Guest listening enforcement is a local device counter, not server-authoritative subscription enforcement.
 - Cloud playlist sync is not connected.
 - No physical-device test has been confirmed.
-- A signed release requires a privately managed signing key and credentials; do not commit them to GitHub.
-- Android 13+ notification permission is declared; user-visible notification prompting still needs runtime/device validation.
-- Do not commit `google-services.json`, signing keys, passwords or other private credentials.
+- A signed release requires a privately managed signing key and credentials; never commit them to GitHub.
+- Runtime notification prompting still needs device validation.
+- Do not commit Firebase configuration, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
 
