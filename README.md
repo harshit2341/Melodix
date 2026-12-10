@@ -23,7 +23,7 @@ The active recovery and integration work is on `development/android-foundation`.
 
 ## Latest verified CI build
 
-GitHub Actions run [#96](https://github.com/harshit2341/Melodix/actions/runs/48510008669) completed successfully for commit `b10ed129595bbf5f4452139eee0e01d90a8b3bd5`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
+GitHub Actions run [#98](https://github.com/harshit2341/Melodix/actions/runs/48544270987) completed successfully for commit `adaee25b4c7a0dd79465516f1b3e54f4a0a42d99`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
 
 This is a **debug APK**, not a signed release APK. A successful CI build does not replace installation and playback testing on physical Android devices.
 
