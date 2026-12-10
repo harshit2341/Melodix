@@ -26,7 +26,7 @@ class PlaybackQueueStore(private val context: Context) {
         val array = JSONArray()
         safeQueue.items.forEach { item ->
             array.put(JSONObject().put("uri", item.uri).put("title", item.title)
-                .put("artist", item.artist).put("album", item.album))
+                .put("artist", item.artist).put("album", item.album ?: JSONObject.NULL))
         }
         root.put("items", array)
         context.melodixQueueStore.edit { it[key] = root.toString() }
@@ -43,7 +43,7 @@ class PlaybackQueueStore(private val context: Context) {
                         uri = item.getString("uri"),
                         title = item.getString("title"),
                         artist = item.optString("artist", "Unknown artist"),
-                        album = item.optString("album").takeIf(String::isNotBlank)
+                        album = if (item.isNull("album")) null else item.optString("album").takeIf(String::isNotBlank)
                     )
                 }
             }
