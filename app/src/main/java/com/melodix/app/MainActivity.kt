@@ -310,7 +310,7 @@ private fun MelodixHome(
             // Registration is determined from Firebase when configured; without an account, guest rules apply.
             val registered = authRepository?.currentUser != null
             val trackId = uri.toString()
-            if (!guestAccess.canStartTrack(trackId, registered)) {
+            if (!guestAccess.tryReserveTrackStart(trackId, registered)) {
                 notice = "Guest limit reached (15 tracks). Sign in or create an account to continue."
                 return@launch
             }
@@ -534,7 +534,7 @@ private fun MelodixHome(
                 val candidate = chooseVibeMatch(localLibrary, currentId, recentlyPlayedIds) ?: return
                 val registered = accountEmail != null || authRepository?.currentUser != null
                 scope.launch {
-                    if (!guestAccess.canStartTrack(candidate.id, registered)) {
+                    if (!guestAccess.tryReserveTrackStart(candidate.id, registered)) {
                         notice = "Vibe Autoplay paused — guest limit reached. Sign in to keep listening."
                         return@launch
                     }
@@ -601,7 +601,7 @@ private fun MelodixHome(
                         favouriteTracks = favourites,
                         onPlayLocal = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.id, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(track.id, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in to continue."
                             } else playerProvider()?.let { player -> runCatching {
                                 val playable = if (registered) localLibrary else listOf(track)
@@ -618,7 +618,7 @@ private fun MelodixHome(
                         } },
                         onPlayRecent = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.trackId, registered)) notice = "Guest limit reached (15 tracks). Sign in to continue."
+                            if (!guestAccess.tryReserveTrackStart(track.trackId, registered)) notice = "Guest limit reached (15 tracks). Sign in to continue."
                             else playerProvider()?.let { player -> runCatching {
                                 val item = MediaItem.Builder().setUri(Uri.parse(track.mediaUri)).setMediaMetadata(
                                     MediaMetadata.Builder().setTitle(track.title).setArtist(track.artist ?: "Unknown artist").build()
@@ -635,7 +635,7 @@ private fun MelodixHome(
                         recentTracks = recent,
                         onPlayRecommended = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.id, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(track.id, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in to continue."
                             } else playerProvider()?.let { player -> runCatching {
                                 val playable = if (registered) localLibrary else listOf(track)
@@ -773,7 +773,7 @@ private fun MelodixHome(
                         },
                         onPlay = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.id, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(track.id, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in or create an account to continue."
                             } else {
                                 val player = playerProvider()
@@ -859,7 +859,7 @@ private fun MelodixHome(
                         onChangeCover = { playlist -> coverTargetPlaylist = playlist; coverPicker.launch(arrayOf("image/*")) },
                         onPlayTrack = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.trackId, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(track.trackId, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in or create an account to continue."
                             } else {
                                 val player = playerProvider()
@@ -882,7 +882,7 @@ private fun MelodixHome(
                             // a multi-track queue is reserved for signed-in accounts to prevent bypassing the cap.
                             val playableTracks = if (registered) tracks else if (shuffle) tracks.shuffled().take(1) else tracks.take(1)
                             val first = playableTracks.first()
-                            if (!guestAccess.canStartTrack(first.trackId, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(first.trackId, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in or create an account to continue."
                                 return@launch
                             }
@@ -915,7 +915,7 @@ private fun MelodixHome(
                         tracks = recent,
                         onPlay = { track -> scope.launch {
                             val registered = authRepository?.currentUser != null
-                            if (!guestAccess.canStartTrack(track.trackId, registered)) {
+                            if (!guestAccess.tryReserveTrackStart(track.trackId, registered)) {
                                 notice = "Guest limit reached (15 tracks). Sign in or create an account to continue."
                             } else {
                                 runCatching {
