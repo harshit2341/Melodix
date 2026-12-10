@@ -5,13 +5,18 @@ package com.melodix.access
  * Existing tracks remain playable after the distinct-track limit is reached.
  */
 internal object GuestTrackLimitPolicy {
-    fun canStart(trackId: String, played: Set<String>, limit: Int): Boolean =
-        trackId in played || played.size < limit
+    fun canStart(trackId: String, played: Set<String>, limit: Int): Boolean {
+        val normalizedId = trackId.trim()
+        return normalizedId.isNotEmpty() &&
+            (normalizedId in played || played.size < limit)
+    }
 
-    /** Returns the updated set, or null when a new track exceeds the limit. */
+    /** Returns the updated set, or null when the ID is blank or a new track exceeds the limit. */
     fun recordStart(trackId: String, played: Set<String>, limit: Int): Set<String>? {
-        if (trackId in played) return played
+        val normalizedId = trackId.trim()
+        if (normalizedId.isEmpty()) return null
+        if (normalizedId in played) return played
         if (played.size >= limit) return null
-        return played + trackId
+        return played + normalizedId
     }
 }
