@@ -1862,8 +1862,10 @@ private fun themePalette(name: String): ThemePalette = when (name) {
     "Retro Vintage" -> ThemePalette(Color(0xFF211B16), Color(0xFF392D23), Color(0xFFD5A66D))
     "AMOLED Dark" -> ThemePalette(Color.Black, Color(0xFF101010), Color(0xFFB7B7B7))
     "Minimal White" -> ThemePalette(Color(0xFFF4F2ED), Color.White, Color(0xFF6B6255))
+    "Luxury Gold" -> ThemePalette(Color(0xFF101010), Color(0xFF1D1D1D), Color(0xFFD9A441))
     "Nature Green" -> ThemePalette(Color(0xFF101F19), Color(0xFF1C3429), Color(0xFF8BC49A))
     "Synthwave" -> ThemePalette(Color(0xFF21152B), Color(0xFF392342), Color(0xFFD49AE8))
+    "Ocean Blue" -> ThemePalette(Color(0xFF101C2C), Color(0xFF192B42), Color(0xFF65B9E8))
     else -> ThemePalette(Color(0xFF101010), Color(0xFF1D1D1D), Color(0xFFD9A441))
 }
 
