@@ -496,17 +496,21 @@ private fun MelodixHome(
         val listener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 val item = mediaItem ?: return
-                val mediaId = item.mediaId
-                if (!mediaId.startsWith("playlist:")) return
-                val trackId = mediaId.removePrefix("playlist:")
                 val uri = item.localConfiguration?.uri?.toString() ?: return
+                val trackId = item.mediaId.removePrefix("playlist:").takeIf { item.mediaId.startsWith("playlist:") } ?: uri
                 val title = item.mediaMetadata.title?.toString() ?: "Unknown track"
                 val artist = item.mediaMetadata.artist?.toString()
                 val registered = authRepository?.currentUser != null
                 scope.launch {
-                    guestAccess.tryRecordTrackStart(trackId, registered)
-                    repository.recordPlay(RecentlyPlayedEntity(trackId, title, artist, null, uri))
-                    selectedTrack = RecentlyPlayedEntity(trackId, title, artist, null, uri)
+                    // Guard automatic queue advances too, not only explicit Play buttons.
+                    if (!guestAccess.tryReserveTrackStart(trackId, registered)) {
+                        connectedPlayer.pause()
+                        notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                        return@launch
+                    }
+                    val historyItem = RecentlyPlayedEntity(trackId, title, artist, null, uri)
+                    repository.recordPlay(historyItem)
+                    selectedTrack = historyItem
                 }
             }
         }
