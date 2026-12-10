@@ -4,8 +4,16 @@ import android.content.Context
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName="local_audio")
-data class LocalAudioEntity(@PrimaryKey val trackId:String,val title:String,val mediaUri:String,val addedAt:Long,val artist:String?=null,val album:String?=null,val genre:String?=null)
+@Entity(tableName="local_audio",indices=[Index(value=["mediaUri"],unique=true)])
+data class LocalAudioEntity(
+ @PrimaryKey val trackId:String,
+ val title:String,
+ val mediaUri:String,
+ val addedAt:Long,
+ val artist:String?=null,
+ val album:String?=null,
+ val genre:String?=null
+)
 @Entity(tableName="favourites")
 data class FavouriteEntity(@PrimaryKey val trackId:String,val title:String,val artist:String?,val artworkUri:String?,val mediaUri:String)
 @Entity(tableName="recently_played")
