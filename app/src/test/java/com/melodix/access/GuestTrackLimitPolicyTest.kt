@@ -34,4 +34,16 @@ class GuestTrackLimitPolicyTest {
     @Test fun zeroLimitBlocksNewTracks() {
         assertFalse(GuestTrackLimitPolicy.canStart("track-1", emptySet(), 0))
     }
+
+    @Test fun preflightDoesNotConsumeTheDistinctTrackAllowance() {
+        val played = setOf("track-1")
+        assertTrue(GuestTrackLimitPolicy.canStart("track-2", played, 2))
+        assertEquals(setOf("track-1"), played)
+    }
+
+    @Test fun failedPreflightLeavesThePlayedSetUnchanged() {
+        val played = setOf("track-1", "track-2")
+        assertFalse(GuestTrackLimitPolicy.canStart("track-3", played, 2))
+        assertEquals(setOf("track-1", "track-2"), played)
+    }
 }

@@ -10,9 +10,12 @@ class GuestAccessStore(private val context:Context) {
     companion object { const val LIMIT=15 }
     private val playedKey=stringSetPreferencesKey("distinct_tracks_played")
     val distinctGuestTracksPlayed=context.melodixGuestStore.data.map { it[playedKey]?.size ?: 0 }
-    /** Atomically reserves a distinct guest track before playback begins. */
-    suspend fun tryReserveTrackStart(trackId: String, registered: Boolean): Boolean =
-        tryRecordTrackStart(trackId, registered)
+    /** Checks quota before playback without consuming a track when playback setup fails. */
+    suspend fun tryReserveTrackStart(trackId: String, registered: Boolean): Boolean {
+        if (registered) return true
+        val played = context.melodixGuestStore.data.first()[playedKey] ?: emptySet()
+        return GuestTrackLimitPolicy.canStart(trackId, played, LIMIT)
+    }
     suspend fun tryRecordTrackStart(trackId:String,registered:Boolean):Boolean {
         if(registered) return true
         var allowed=false

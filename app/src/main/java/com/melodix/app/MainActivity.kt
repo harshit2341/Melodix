@@ -502,8 +502,8 @@ private fun MelodixHome(
                 val artist = item.mediaMetadata.artist?.toString()
                 val registered = authRepository?.currentUser != null
                 scope.launch {
-                    // Guard automatic queue advances too, not only explicit Play buttons.
-                    if (!guestAccess.tryReserveTrackStart(trackId, registered)) {
+                    // Record only when a track actually enters playback; preflight checks do not consume quota.
+                    if (!guestAccess.tryRecordTrackStart(trackId, registered).also { allowed -> if (!allowed) connectedPlayer.pause() }) {
                         connectedPlayer.pause()
                         notice = "Guest limit reached (15 tracks). Sign in to continue listening."
                         return@launch

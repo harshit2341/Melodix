@@ -3,6 +3,7 @@ package com.melodix.access
 /**
  * Pure policy for the local guest listening quota.
  * Existing tracks remain playable after the distinct-track limit is reached.
+ * canStart is a read-only preflight; recordStart commits a successful track start.
  */
 internal object GuestTrackLimitPolicy {
     fun canStart(trackId: String, played: Set<String>, limit: Int): Boolean {
