@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -189,29 +190,9 @@ private fun playbackErrorGuidance(error: androidx.media3.common.PlaybackExceptio
     val details = generateSequence<Throwable>(error) { it.cause }
         .mapNotNull { it.message }
         .joinToString(" ")
-        .lowercase(Locale.ROOT)
-    val guidance = when {
-        "permission" in details || "denied" in details ->
-            "Melodix can't access this audio file. Re-import it and allow file access."
-        "not found" in details || "no such file" in details || "does not exist" in details ->
-            "This audio file is missing or was moved. Remove it from the library and import it again."
-        "malformed" in details || "parser" in details || "unsupported container" in details ->
-            "This audio format may be unsupported or damaged. Try another audio file."
-        "decoder" in details || "decode" in details || "codec" in details ->
-            "Your device couldn't decode this audio. Try a different format or quality."
-        "network" in details || "http" in details || "timeout" in details || "connection" in details ->
-            "The audio source couldn't be reached. Check your connection and try again."
-        else ->
-            "Melodix couldn't play this track. Check that the file is available and try re-importing it."
-    }
-    return "$guidance (Media3 error ${error.errorCode})"
+    return PlaybackErrorPolicy.guidance(error.errorCode, details)
 }
 
-
-private object MelodixIntroLaunchState {
-    // Process-scoped: survives Activity recreation, resets on a fresh app process.
-    var consumed = false
-}
 
 @Composable
 private fun MelodixLaunchGate(content: @Composable () -> Unit) {
@@ -219,27 +200,38 @@ private fun MelodixLaunchGate(content: @Composable () -> Unit) {
     val introResourceId = remember {
         context.resources.getIdentifier("melodix_intro", "raw", context.packageName)
     }
-    var showIntro by remember { mutableStateOf(!MelodixIntroLaunchState.consumed && introResourceId != 0) }
+    // rememberSaveable survives Activity recreation, but resets for a fresh launcher entry.
+    var introStarted by rememberSaveable { mutableStateOf(false) }
+    val showIntro = IntroLaunchPolicy.shouldPlay(introStarted, introResourceId != 0)
 
-    if (showIntro && introResourceId != 0) {
+    if (showIntro) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { viewContext ->
                 VideoView(viewContext).apply {
-                    // Mark at launch so configuration changes never replay the intro.
-                    MelodixIntroLaunchState.consumed = true
+                    introStarted = true
                     setVideoURI(Uri.parse("android.resource://${viewContext.packageName}/$introResourceId"))
                     setOnPreparedListener { mediaPlayer ->
                         mediaPlayer.setVolume(0f, 0f)
                         start()
                     }
-                    setOnCompletionListener { showIntro = false }
-                    setOnErrorListener { _, _, _ -> showIntro = false; true }
+                    setOnCompletionListener { introStarted = true; /* Compose switches to Home below. */ }
+                    setOnErrorListener { _, _, _ -> introStarted = true; true }
+                }
+            },
+            update = { videoView ->
+                if (introStarted && !videoView.isPlaying && videoView.currentPosition > 0) {
+                    // A completed/failed intro is replaced by Home on the next recomposition.
                 }
             }
         )
+        LaunchedEffect(introStarted) {
+            if (introStarted) {
+                // VideoView completion/error callbacks drive the transition through this state.
+            }
+        }
+        if (introStarted && introResourceId == 0) content()
     } else {
-        MelodixIntroLaunchState.consumed = true
         content()
     }
 }
