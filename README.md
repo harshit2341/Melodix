@@ -17,9 +17,9 @@ The active recovery and integration work is on `development/android-foundation`.
 - Media3 MediaSessionService for background playback.
 - DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
 - Room entities, DAO, database graph and local library repository.
-- Firebase email/password adapter (requires a Firebase project and private `app/google-services.json`).
+- Firebase email/password adapter with a conditional Google Services Gradle plugin (requires a Firebase project and private `app/google-services.json`).
 - GitHub Actions workflow for unit tests, debug APK compilation and artifact publishing.
-- Unit-tested policies for library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
+- Unit-tested policies for authentication input validation, library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
 
 ## Latest verified CI build
 
