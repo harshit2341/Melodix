@@ -92,6 +92,7 @@ import com.melodix.data.local.RecentlyPlayedEntity
 import com.melodix.settings.ThemeStore
 import com.melodix.settings.PlaybackPreferencesStore
 import com.melodix.settings.PlaybackQueueStore
+import com.melodix.settings.PlaybackQueuePolicy
 import com.melodix.settings.SavedPlaybackQueue
 import com.melodix.settings.SavedQueueItem
 import kotlinx.coroutines.delay
@@ -405,7 +406,7 @@ private fun MelodixHome(
             delay(3000)
             val player = playerProvider()
             if (player != null && authRepository?.currentUser != null) {
-                val items = (0 until player.mediaItemCount).map { index ->
+                val candidates = (0 until player.mediaItemCount).map { index ->
                     val media = player.getMediaItemAt(index)
                     val uri = media.localConfiguration?.uri?.toString()
                     if (uri.isNullOrBlank()) null else SavedQueueItem(
@@ -413,12 +414,11 @@ private fun MelodixHome(
                         media.mediaMetadata.artist?.toString() ?: "Unknown artist",
                         media.mediaMetadata.albumTitle?.toString()
                     )
-                }.filterNotNull()
-                if (items.isNotEmpty()) {
-                    runCatching { playbackQueueStore.save(SavedPlaybackQueue(items, player.currentMediaItemIndex.coerceIn(0, items.lastIndex), player.currentPosition)) }
-                } else {
-                    runCatching { playbackQueueStore.save(SavedPlaybackQueue(emptyList(), 0, 0L)) }
                 }
+                val snapshot = PlaybackQueuePolicy.snapshot(
+                    candidates, player.currentMediaItemIndex, player.currentPosition
+                )
+                runCatching { playbackQueueStore.save(snapshot) }
             } else if (player != null) {
                 // Never restore or persist a multi-track queue for guest sessions.
                 runCatching { playbackQueueStore.save(SavedPlaybackQueue(emptyList(), 0, 0L)) }

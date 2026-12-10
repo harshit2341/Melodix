@@ -100,3 +100,41 @@ class GuestTrackLimitPolicyEdgeTest {
         assertNull(GuestTrackLimitPolicy.recordStart("track-3", played, 2))
     }
 }
+
+class PlaybackQueueSnapshotPolicyTest {
+    @Test fun keepsSelectedItemIndexWhenEarlierItemsCannotBeRestored() {
+        val result = PlaybackQueuePolicy.snapshot(
+            listOf(
+                SavedQueueItem("content://track/1", "First", "Artist"),
+                null,
+                SavedQueueItem("content://track/3", "Selected", "Artist"),
+                SavedQueueItem("content://track/4", "Next", "Artist")
+            ),
+            currentIndex = 2,
+            positionMs = 1200L
+        )
+        assertEquals("Selected", result.items[result.currentIndex].title)
+        assertEquals(1, result.currentIndex)
+        assertEquals(1200L, result.positionMs)
+    }
+
+    @Test fun selectsNextRestorableItemWhenCurrentItemCannotBeSaved() {
+        val result = PlaybackQueuePolicy.snapshot(
+            listOf(
+                SavedQueueItem("content://track/1", "First", "Artist"),
+                null,
+                SavedQueueItem("content://track/3", "Next", "Artist")
+            ),
+            currentIndex = 1,
+            positionMs = -50L
+        )
+        assertEquals("Next", result.items[result.currentIndex].title)
+        assertEquals(0L, result.positionMs)
+    }
+
+    @Test fun emptySnapshotHasSafeIndex() {
+        val result = PlaybackQueuePolicy.snapshot(listOf(null, null), 1, 0L)
+        assertTrue(result.items.isEmpty())
+        assertEquals(0, result.currentIndex)
+    }
+}
