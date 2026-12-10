@@ -1756,7 +1756,7 @@ private fun HistoryContent(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Listening history", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("${tracks.size} unique tracks · ${tracks.sumOf { it.playCount }} plays", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("${tracks.size} unique tracks · ${HistoryStatsPolicy.totalPlays(tracks.map { it.playCount })} plays", color = Muted, style = MaterialTheme.typography.bodySmall)
             }
             TextButton(enabled = tracks.isNotEmpty(), onClick = { showClearConfirmation = true }) { Text("Clear history") }
         }
