@@ -80,6 +80,8 @@ import com.melodix.access.GuestAccessStore
 import com.melodix.auth.AuthRepository
 import com.melodix.data.local.FavouriteEntity
 import com.melodix.data.local.LocalAudioEntity
+import com.melodix.data.local.LibrarySearchPolicy
+import com.melodix.data.local.LibraryMetadataPolicy
 import com.melodix.data.local.LibraryGraph
 import com.melodix.data.local.PlaylistEntity
 import com.melodix.data.local.PlaylistTrackEntity
