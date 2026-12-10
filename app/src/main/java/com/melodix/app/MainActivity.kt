@@ -1892,6 +1892,14 @@ private fun AccountContent(
             }
             TextButton(enabled = !busy, onClick = {
                 busy = true
+                authRepository.resendVerificationEmail(inputEmail, password) { result ->
+                    busy = false
+                    result.onSuccess { onNotice("Verification email sent again. Check your inbox.") }
+                        .onFailure { onNotice(it.localizedMessage ?: "Could not resend verification email") }
+                }
+            }) { Text("Resend verification email") }
+            TextButton(enabled = !busy, onClick = {
+                busy = true
                 authRepository.sendPasswordReset(inputEmail) { result ->
                     busy = false
                     result.onSuccess { onNotice("Password reset email sent") }

@@ -63,6 +63,37 @@ class AuthRepository {
             }
     }
 
+    fun resendVerificationEmail(
+        email: String,
+        password: String,
+        callback: (Result<Unit>) -> Unit
+    ) {
+        AuthInputPolicy.emailError(email)?.let {
+            callback(Result.failure(IllegalArgumentException(it)))
+            return
+        }
+        if (password.isEmpty()) {
+            callback(Result.failure(IllegalArgumentException("Enter your password to resend verification.")))
+            return
+        }
+        auth.signInWithEmailAndPassword(email.trim(), password)
+            .addOnCompleteListener { signIn ->
+                val user = signIn.result?.user
+                if (!signIn.isSuccessful || user == null) {
+                    callback(Result.failure(signIn.exception ?: IllegalStateException("Could not verify account credentials")))
+                } else if (user.isEmailVerified) {
+                    auth.signOut()
+                    callback(Result.failure(IllegalStateException("This email is already verified. Sign in normally.")))
+                } else {
+                    user.sendEmailVerification().addOnCompleteListener { send ->
+                        auth.signOut()
+                        if (send.isSuccessful) callback(Result.success(Unit))
+                        else callback(Result.failure(send.exception ?: IllegalStateException("Could not resend verification email")))
+                    }
+                }
+            }
+    }
+
     fun sendPasswordReset(email: String, callback: (Result<Unit>) -> Unit) {
         AuthInputPolicy.emailError(email)?.let {
             callback(Result.failure(IllegalArgumentException(it)))
