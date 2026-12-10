@@ -1038,10 +1038,12 @@ private fun MelodixHome(
                 TextButton(onClick = {
                     val name = playlistName.trim()
                     if (name.isNotEmpty()) scope.launch {
-                        repository.createPlaylist(name, UUID.randomUUID().toString())
-                        notice = "Playlist created"
-                        showCreatePlaylist = false
-                        playlistName = ""
+                        val created = repository.createPlaylist(name, UUID.randomUUID().toString())
+                        notice = if (created) "Playlist created" else "Playlist name is blank, too long (max 40 characters), or already exists"
+                        if (created) {
+                            showCreatePlaylist = false
+                            playlistName = ""
+                        }
                     }
                 }) { Text("Create") }
             },
@@ -1056,9 +1058,9 @@ private fun MelodixHome(
             confirmButton = { TextButton(onClick = {
                 val newName = renameValue.trim()
                 if (newName.isNotEmpty()) scope.launch {
-                    repository.renamePlaylist(playlist.id, newName)
-                    notice = "Playlist renamed"
-                    renamingPlaylist = null
+                    val renamed = repository.renamePlaylist(playlist.id, newName)
+                    notice = if (renamed) "Playlist renamed" else "Choose a unique name of up to 40 characters"
+                    if (renamed) renamingPlaylist = null
                 }
             }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { renamingPlaylist = null }) { Text("Cancel") } }
