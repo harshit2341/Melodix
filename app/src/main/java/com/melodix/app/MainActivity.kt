@@ -504,7 +504,7 @@ private fun MelodixHome(
                 val registered = authRepository?.currentUser != null
                 scope.launch {
                     // Record only when a track actually enters playback; preflight checks do not consume quota.
-                    if (!guestAccess.tryRecordTrackStart(trackId, registered).also { allowed -> if (!allowed) connectedPlayer.pause() }) {
+                    if (!guestAccess.tryRecordTrackStart(trackId, registered)) {
                         connectedPlayer.pause()
                         notice = "Guest limit reached (15 tracks). Sign in to continue listening."
                         return@launch

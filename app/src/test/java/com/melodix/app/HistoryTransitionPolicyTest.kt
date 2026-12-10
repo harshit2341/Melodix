@@ -21,4 +21,8 @@ class HistoryTransitionPolicyTest {
     @Test fun repeatTransitionIsRecorded() {
         assertTrue(HistoryTransitionPolicy.shouldRecord(Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT))
     }
+
+    @Test fun unknownTransitionReasonsAreIgnored() {
+        assertFalse(HistoryTransitionPolicy.shouldRecord(-1))
+    }
 }
