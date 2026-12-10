@@ -1744,10 +1744,9 @@ private fun HistoryContent(
 ) {
     var query by remember { mutableStateOf("") }
     var showClearConfirmation by remember { mutableStateOf(false) }
-    val filtered = tracks.filter { track ->
-        query.isBlank() || track.title.contains(query, ignoreCase = true) ||
-            (track.artist ?: "").contains(query, ignoreCase = true)
-    }
+    val filtered = HistoryOrderPolicy.newestFirst(
+        tracks.filter { track -> HistorySearchPolicy.matches(query, track.title, track.artist) }
+    ) { it.playedAt }
     val dayFormatter = remember { SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()) }
     val timeFormatter = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
     val displayFormatter = remember { SimpleDateFormat("EEE, d MMM", Locale.getDefault()) }
