@@ -660,7 +660,22 @@ private fun MelodixHome(
                         queueCount = queueSnapshot.size,
                         queuePreview = queueSnapshot.filter { !it.isCurrent }.take(3),
                         onOpenQueue = { activeTab = "Queue" },
-                        onPlayQueuedTrack = { index -> playerProvider()?.let { player -> player.seekToDefaultPosition(index); player.play() } },
+                        onPlayQueuedTrack = { index -> scope.launch {
+                            val player = playerProvider()
+                            if (player == null || index !in 0 until player.mediaItemCount) return@launch
+                            val item = player.getMediaItemAt(index)
+                            val uri = item.localConfiguration?.uri?.toString()
+                            val trackId = item.mediaId.removePrefix("playlist:").takeIf { item.mediaId.startsWith("playlist:") } ?: uri
+                            val registered = authRepository?.currentUser != null
+                            if (trackId == null) {
+                                notice = "This queue item is unavailable. Re-import the track."
+                            } else if (!guestAccess.tryReserveTrackStart(trackId, registered)) {
+                                notice = "Guest limit reached (15 tracks). Sign in to continue."
+                            } else {
+                                player.seekToDefaultPosition(index)
+                                player.play()
+                            }
+                        } },
                         isPlaying = isPlaying,
                         currentPosition = currentPosition,
                         duration = duration,
@@ -844,7 +859,22 @@ private fun MelodixHome(
                         onMoveDown = { index -> playerProvider()?.let { if (index < queueSnapshot.lastIndex) it.moveMediaItem(index, index + 1) } },
                         onRemove = { index -> playerProvider()?.removeMediaItem(index) },
                         onClear = { playerProvider()?.clearMediaItems(); selectedTrack = null; isPlaying = false; notice = "Queue cleared" },
-                        onPlay = { index -> playerProvider()?.seekToDefaultPosition(index); playerProvider()?.play() }
+                        onPlay = { index -> scope.launch {
+                            val player = playerProvider()
+                            if (player == null || index !in 0 until player.mediaItemCount) return@launch
+                            val item = player.getMediaItemAt(index)
+                            val uri = item.localConfiguration?.uri?.toString()
+                            val trackId = item.mediaId.removePrefix("playlist:").takeIf { item.mediaId.startsWith("playlist:") } ?: uri
+                            val registered = authRepository?.currentUser != null
+                            if (trackId == null) {
+                                notice = "This queue item is unavailable. Re-import the track."
+                            } else if (!guestAccess.tryReserveTrackStart(trackId, registered)) {
+                                notice = "Guest limit reached (15 tracks). Sign in to continue."
+                            } else {
+                                player.seekToDefaultPosition(index)
+                                player.play()
+                            }
+                        } }
                     )
                     "Playlists" -> PlaylistContent(
                         playlists = playlists,
