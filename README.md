@@ -18,14 +18,14 @@ The active recovery and integration work is on `development/android-foundation`.
 - DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
 - Room entities, DAO, database graph and local library repository.
 - Firebase email/password adapter with a conditional Google Services Gradle plugin (requires a Firebase project and private `app/google-services.json`).
-- GitHub Actions workflow for unit tests, debug APK compilation and artifact publishing.
+- GitHub Actions workflow for unit tests, debug APK compilation, release-variant compilation and artifact publishing.
 - Unit-tested policies for authentication input validation, library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
 
 ## Latest verified CI build
 
-GitHub Actions run [#101](https://github.com/harshit2341/Melodix/actions/runs/48551431694) completed successfully for commit `c668cb149b18d54ea0b2d8f2aeed19817af8c313`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
+GitHub Actions run [#109](https://github.com/harshit2341/Melodix/actions/runs/48559029048) completed successfully for commit `070ca578e39661d828b7068b46fc34a084736f27`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
 
-This is a **debug APK**, not a signed release APK. A successful CI build does not replace installation and playback testing on physical Android devices.
+The workflow is being extended to compile an unsigned release variant as an additional validation target. An unsigned release APK is **not** a signed release deliverable and cannot be treated as Play Store-ready. A successful CI build does not replace installation and playback testing on physical Android devices.
 
 ## Remaining integration and limitations
 
@@ -36,6 +36,7 @@ This is a **debug APK**, not a signed release APK. A successful CI build does no
 - Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and is not secure subscription enforcement.
 - Cloud playlist sync is not connected.
 - No physical-device test has been confirmed.
+- A signed release requires a privately managed signing key and credentials; do not commit them to GitHub.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
