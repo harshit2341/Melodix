@@ -37,6 +37,14 @@ interface LibraryDao {
  @Query("SELECT * FROM recently_played WHERE trackId=:id LIMIT 1") suspend fun recentById(id:String):RecentlyPlayedEntity?
  @Query("DELETE FROM recently_played") suspend fun clearHistory()
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun putRecent(item:RecentlyPlayedEntity)
+ @Query("DELETE FROM recently_played WHERE trackId NOT IN (SELECT trackId FROM recently_played ORDER BY playedAt DESC LIMIT :maxItems)") suspend fun trimRecentlyPlayed(maxItems:Int)
+ @Transaction
+ suspend fun recordPlayAndTrim(track:RecentlyPlayedEntity,maxItems:Int) {
+   val previous=recentById(track.trackId)
+   val nextCount=RecentlyPlayedPolicy.nextPlayCount(previous?.playCount)
+   putRecent(track.copy(playedAt=System.currentTimeMillis(),playCount=nextCount))
+   trimRecentlyPlayed(maxItems.coerceAtLeast(1))
+ }
  @Query("SELECT * FROM playlists ORDER BY updatedAt DESC") fun playlists():Flow<List<PlaylistEntity>>
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun insertPlaylist(item:PlaylistEntity):Long
  @Query("SELECT * FROM playlist_tracks WHERE playlistId=:id ORDER BY position ASC") fun playlistTracks(id:String):Flow<List<PlaylistTrackEntity>>
@@ -123,10 +131,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
  suspend fun removeLocalAudio(trackId:String)=dao.removeLocalAudio(trackId)
  suspend fun addFavourite(item:FavouriteEntity)=dao.addFavourite(item)
  suspend fun removeFavourite(trackId:String)=dao.removeFavourite(trackId)
- suspend fun recordPlay(track:RecentlyPlayedEntity){
-   val old=dao.recentById(track.trackId)
-   dao.putRecent(track.copy(playedAt=System.currentTimeMillis(),playCount=(old?.playCount?:0)+1))
- }
+ suspend fun recordPlay(track:RecentlyPlayedEntity)=dao.recordPlayAndTrim(track,RecentlyPlayedPolicy.MAX_HISTORY_ITEMS)
  suspend fun createPlaylist(name:String,id:String):Boolean {
    val normalized=PlaylistNamePolicy.normalize(name) ?: return false
    val now=System.currentTimeMillis()
