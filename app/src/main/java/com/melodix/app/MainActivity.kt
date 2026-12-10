@@ -1271,9 +1271,9 @@ private fun HomeContent(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { onSeekBy(-10_000L) }, enabled = duration > 0) { Text("↶ 10s", color = MaterialTheme.colorScheme.primary) }
                     TextButton(onClick = { onSeekBy(10_000L) }, enabled = duration > 0) { Text("10s ↷", color = MaterialTheme.colorScheme.primary) }
-                    val speedSteps = listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
-                    val nextSpeed = speedSteps[(speedSteps.indexOfFirst { kotlin.math.abs(it - playbackSpeed) < 0.01f }.takeIf { it >= 0 }?.plus(1) ?: 1) % speedSteps.size]
-                    TextButton(onClick = { onPlaybackSpeed(nextSpeed) }) { Text("${playbackSpeed}x", color = MaterialTheme.colorScheme.primary) }
+                    TextButton(onClick = { onPlaybackSpeed(PlaybackSpeedPolicy.next(playbackSpeed)) }) {
+                        Text("${playbackSpeed}x", color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
