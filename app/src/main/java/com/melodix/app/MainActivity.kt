@@ -1882,8 +1882,11 @@ private fun AccountContent(
                     busy = true
                     authRepository.signUp(inputEmail, password) { result ->
                         busy = false
-                        result.onSuccess { onEmailChanged(it.email); onNotice("Account created. Check your email for verification.") }
-                            .onFailure { onNotice(it.localizedMessage ?: "Sign-up failed") }
+                        result.onSuccess {
+                            onEmailChanged(null)
+                            password = ""
+                            onNotice("Account created. Verify your email, then sign in.")
+                        }.onFailure { onNotice(it.localizedMessage ?: "Sign-up failed") }
                     }
                 }) { Text("Create account") }
             }
