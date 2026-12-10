@@ -1,8 +1,10 @@
 name: Android CI
 
 on:
+  # Development builds are handled by android-build.yml. Keep this workflow
+  # for main-branch validation to avoid duplicate APK builds on every push.
   push:
-    branches: [ main, development/android-foundation ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
