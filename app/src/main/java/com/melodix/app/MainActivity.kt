@@ -495,6 +495,7 @@ private fun MelodixHome(
         val connectedPlayer = activePlayer
         val listener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (!HistoryTransitionPolicy.shouldRecord(reason)) return
                 val item = mediaItem ?: return
                 val uri = item.localConfiguration?.uri?.toString() ?: return
                 val trackId = item.mediaId.removePrefix("playlist:").takeIf { item.mediaId.startsWith("playlist:") } ?: uri
@@ -907,6 +908,7 @@ private fun MelodixHome(
                                     player.prepare(); player.play()
                                     guestAccess.tryRecordTrackStart(track.trackId, registered)
                                     val recentTrack = RecentlyPlayedEntity(track.trackId, track.title, track.artist, track.artworkUri, track.mediaUri)
+                                    repository.recordPlay(recentTrack)
                                     selectedTrack = recentTrack
                                     notice = "Playing ${track.title}"
                                 }.onFailure { notice = "Couldn't play this track: ${it.localizedMessage ?: "file unavailable"}" }
