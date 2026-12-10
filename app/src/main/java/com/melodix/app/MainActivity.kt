@@ -321,8 +321,12 @@ private fun MelodixHome(
                 ).build()
                 player.setMediaItem(item)
                 player.prepare()
+                if (!guestAccess.tryRecordTrackStart(trackId, registered)) {
+                    player.pause()
+                    notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                    return@runCatching
+                }
                 player.play()
-                guestAccess.tryRecordTrackStart(trackId, registered)
                 val track = RecentlyPlayedEntity(trackId, metadata.title, metadata.artist ?: "Unknown artist", null, uri.toString())
                 repository.recordPlay(track)
                 selectedTrack = track
@@ -550,8 +554,12 @@ private fun MelodixHome(
                         ).build()
                         activePlayer.setMediaItem(item)
                         activePlayer.prepare()
+                        if (!guestAccess.tryRecordTrackStart(candidate.id, registered)) {
+                            activePlayer.pause()
+                            notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                            return@runCatching
+                        }
                         activePlayer.play()
-                        guestAccess.tryRecordTrackStart(candidate.id, registered)
                         val historyItem = RecentlyPlayedEntity(candidate.id, candidate.title, candidate.artist ?: "Unknown artist", null, candidate.uri.toString())
                         repository.recordPlay(historyItem)
                         selectedTrack = historyItem
@@ -811,8 +819,12 @@ private fun MelodixHome(
                                     val startIndex = queueTracks.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
                                     player.setMediaItems(mediaItems, startIndex, 0L)
                                     player.prepare()
+                                    if (!guestAccess.tryRecordTrackStart(track.id, registered)) {
+                                        player.pause()
+                                        notice = "Guest limit reached (15 tracks). Sign in to continue listening."
+                                        return@runCatching
+                                    }
                                     player.play()
-                                    guestAccess.tryRecordTrackStart(track.id, registered)
                                     val historyItem = RecentlyPlayedEntity(track.id, track.title, track.artist ?: "Unknown artist", null, track.uri.toString())
                                     repository.recordPlay(historyItem)
                                     selectedTrack = historyItem
