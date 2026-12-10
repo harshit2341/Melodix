@@ -472,7 +472,8 @@ private fun MelodixHome(
         }
     }
 
-    DisposableEffect(Unit) {
+    // Re-attach when the asynchronously connected MediaController becomes available.
+    DisposableEffect(playerProvider()) {
         val player = playerProvider()
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
