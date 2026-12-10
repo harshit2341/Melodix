@@ -202,10 +202,11 @@ private fun playbackErrorGuidance(error: androidx.media3.common.PlaybackExceptio
 
 
 @Composable
+@Suppress("InlinedApi")
 private fun MelodixLaunchGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val introResourceId = remember {
-        context.resources.getIdentifier("melodix_intro", "raw", context.packageName)
+        R.raw.melodix_intro
     }
     // This state is fresh on a new launcher entry and saved across Activity recreation.
     var introFinished by rememberSaveable { mutableStateOf(false) }

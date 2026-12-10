@@ -8,7 +8,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.melodix.settings.EqualizerPresetPolicy
 
-@UnstableApi
+@OptIn(UnstableApi::class)
 class MelodixPlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private var player: ExoPlayer? = null
