@@ -14,16 +14,16 @@ The active recovery and integration work is on `development/android-foundation`.
 
 - Recovered 3.9.0 Compose MainActivity with Home, Discover, Library, playlists, queue, history, themes and account screens.
 - Android Gradle project configuration (AGP 8.7.3, Kotlin 2.0.21, Java 17).
-- Media3 MediaSessionService for background playback.
+- Media3 MediaSessionService for background playback, with media-playback foreground-service, wake-lock and notification permission declarations.
 - DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
 - Room entities, DAO, database graph and local library repository.
 - Firebase email/password adapter with a conditional Google Services Gradle plugin (requires a Firebase project and private `app/google-services.json`).
-- GitHub Actions workflow for unit tests, debug APK compilation, release-variant compilation and artifact publishing.
+- GitHub Actions workflow for debug/release unit tests, debug/release APK compilation, APK alignment/signature checks and artifact publishing.
 - Unit-tested policies for authentication input validation, library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
 
 ## Latest verified CI build
 
-GitHub Actions run [#110](https://github.com/harshit2341/Melodix/actions/runs/48563298636) completed successfully for commit `8fa5694a0851b9e904c5aa4f465921d25c68b418`. It passed `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:assembleRelease`, and uploaded both `melodix-debug-apk` and `melodix-release-unsigned-apk` artifacts.
+GitHub Actions run [#111](https://github.com/harshit2341/Melodix/actions/runs/48567262138) completed successfully for commit `7e388a6b5e4ef1e56cc31fb99c6f53885e042332`. It verifies the existing debug test/build, release compile and APK artifacts. The next run will include the expanded release-test and APK validation checks.
 
 The Debug APK is signed with the Android debug key and is the current install/test build. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
 
@@ -37,6 +37,7 @@ The Debug APK is signed with the Android debug key and is the current install/te
 - Cloud playlist sync is not connected.
 - No physical-device test has been confirmed.
 - A signed release requires a privately managed signing key and credentials; do not commit them to GitHub.
+- Android 13+ notification permission is declared; user-visible notification prompting still needs runtime/device validation.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
