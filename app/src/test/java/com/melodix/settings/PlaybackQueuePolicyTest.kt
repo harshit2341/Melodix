@@ -1,6 +1,10 @@
 package com.melodix.settings
 
+import com.melodix.access.GuestTrackLimitPolicy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaybackQueuePolicyTest {
@@ -69,5 +73,30 @@ class PlaybackQueuePolicyTest {
         val result = PlaybackQueuePolicy.normalize(SavedPlaybackQueue(emptyList(), 99, 0))
         assertEquals(0, result.currentIndex)
         assertEquals(emptyList<SavedQueueItem>(), result.items)
+    }
+}
+
+class GuestTrackLimitPolicyEdgeTest {
+    @Test fun trimsTrackIdsBeforeRecording() {
+        assertEquals(setOf("track-1"),
+            GuestTrackLimitPolicy.recordStart("  track-1  ", emptySet(), 1))
+        assertTrue(GuestTrackLimitPolicy.canStart(" track-1 ", setOf("track-1"), 1))
+    }
+
+    @Test fun rejectsBlankTrackIdsWithoutConsumingQuota() {
+        assertFalse(GuestTrackLimitPolicy.canStart("   ", emptySet(), 15))
+        assertNull(GuestTrackLimitPolicy.recordStart("   ", emptySet(), 15))
+    }
+
+    @Test fun allowsPreviouslyPlayedTrackAtQuotaLimit() {
+        val played = setOf("track-1", "track-2")
+        assertTrue(GuestTrackLimitPolicy.canStart("track-1", played, 2))
+        assertEquals(played, GuestTrackLimitPolicy.recordStart("track-1", played, 2))
+    }
+
+    @Test fun blocksNewTrackAtQuotaLimit() {
+        val played = setOf("track-1", "track-2")
+        assertFalse(GuestTrackLimitPolicy.canStart("track-3", played, 2))
+        assertNull(GuestTrackLimitPolicy.recordStart("track-3", played, 2))
     }
 }
