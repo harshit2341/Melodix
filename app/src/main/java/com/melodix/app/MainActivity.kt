@@ -668,12 +668,19 @@ private fun MelodixHome(
                         onNext = { playerProvider()?.seekToNextMediaItem() },
                         onSeekStart = { isSeeking = true },
                         onSeek = { currentPosition = it },
-                        onSeekEnd = { playerProvider()?.seekTo(currentPosition.toLong()); isSeeking = false },
+                        onSeekEnd = {
+                            playerProvider()?.let { player ->
+                                val target = PlaybackSeekPolicy.clamp(currentPosition.toLong(), player.duration)
+                                player.seekTo(target)
+                                currentPosition = target.toFloat()
+                            }
+                            isSeeking = false
+                        },
                         playbackSpeed = playbackSpeed,
                         onPlaybackSpeed = { speed -> scope.launch { playbackPreferencesStore.setPlaybackSpeed(speed) } },
                         onSeekBy = { deltaMs ->
                             playerProvider()?.let { player ->
-                                val target = (player.currentPosition + deltaMs).coerceIn(0L, player.duration.coerceAtLeast(0L))
+                                val target = PlaybackSeekPolicy.target(player.currentPosition, player.duration, deltaMs)
                                 player.seekTo(target)
                                 currentPosition = target.toFloat()
                             }
@@ -1374,17 +1381,10 @@ private fun LibraryContent(
     val selectedTracks = tracks.filter { it.id in selectedIds }
     val currentScanStatuses = scanStatuses.filterKeys { id -> tracks.any { it.id == id } }
     val searchable = tracks.filter { track ->
-        track.title.contains(query, ignoreCase = true) ||
-            listOfNotNull(track.artist, track.album, track.genre).any { it.contains(query, ignoreCase = true) }
+        LibrarySearchPolicy.matches(query, track.title, track.artist, track.album, track.genre)
     }
     val metadataFiltered = searchable.filter { track ->
-        val missingMetadata = track.artist.isNullOrBlank() ||
-            track.album.isNullOrBlank() || track.genre.isNullOrBlank()
-        when (metadataFilter) {
-            "Complete tags" -> !missingMetadata
-            "Missing tags" -> missingMetadata
-            else -> true
-        }
+        LibraryMetadataPolicy.matches(metadataFilter, track.artist, track.album, track.genre)
     }
     val sortedTracks = when (sortMode) {
         "Title A–Z" -> metadataFiltered.sortedBy { it.title.lowercase() }
