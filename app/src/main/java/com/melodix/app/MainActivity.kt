@@ -213,7 +213,7 @@ private fun MelodixLaunchGate(content: @Composable () -> Unit) {
                 VideoView(viewContext).apply {
                     setVideoURI(Uri.parse("android.resource://${viewContext.packageName}/$introResourceId"))
                     setOnPreparedListener { mediaPlayer ->
-                        mediaPlayer.setVolume(0f, 0f)
+                        mediaPlayer.setVolume(1f, 1f)
                         start()
                     }
                     setOnCompletionListener { introFinished = true }
