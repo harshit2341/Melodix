@@ -2,6 +2,8 @@ package com.melodix.data.local
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName="local_audio",indices=[Index(value=["mediaUri"],unique=true)])
@@ -72,8 +74,18 @@ interface LibraryDao {
  }
 }
 
-@Database(entities=[LocalAudioEntity::class,FavouriteEntity::class,RecentlyPlayedEntity::class,PlaylistEntity::class,PlaylistTrackEntity::class],version=1,exportSchema=false)
-abstract class LibraryDatabase:RoomDatabase(){ abstract fun dao():LibraryDao }
+@Database(entities=[LocalAudioEntity::class,FavouriteEntity::class,RecentlyPlayedEntity::class,PlaylistEntity::class,PlaylistTrackEntity::class],version=2,exportSchema=false)
+abstract class LibraryDatabase:RoomDatabase(){
+ abstract fun dao():LibraryDao
+ companion object {
+   val MIGRATION_1_2 = object : Migration(1,2) {
+     override fun migrate(db:SupportSQLiteDatabase) {
+       db.execSQL("DELETE FROM local_audio WHERE rowid NOT IN (SELECT MIN(rowid) FROM local_audio GROUP BY mediaUri)")
+       db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_local_audio_mediaUri ON local_audio(mediaUri)")
+     }
+   }
+ }
+}
 
 class LibraryRepository internal constructor(private val dao:LibraryDao) {
  fun playlists()=dao.playlists()
@@ -103,7 +115,7 @@ class LibraryRepository internal constructor(private val dao:LibraryDao) {
 object LibraryGraph {
  @Volatile private var database:LibraryDatabase?=null
  fun repository(context:Context):LibraryRepository {
-   val db=database?: synchronized(this) { database?:Room.databaseBuilder(context.applicationContext,LibraryDatabase::class.java,"melodix_library.db").fallbackToDestructiveMigration().build().also { database=it } }
+   val db=database?: synchronized(this) { database?:Room.databaseBuilder(context.applicationContext,LibraryDatabase::class.java,"melodix_library.db").addMigrations(LibraryDatabase.MIGRATION_1_2).fallbackToDestructiveMigration().build().also { database=it } }
    return LibraryRepository(db.dao())
  }
 }
