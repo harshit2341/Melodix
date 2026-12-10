@@ -18,24 +18,24 @@ The active recovery and integration work is on `development/android-foundation`.
 - DataStore-backed playback preferences, queue snapshot, theme selection and guest distinct-track counter.
 - Room entities, DAO, database graph and local library repository.
 - Firebase email/password adapter (requires a Firebase project and private `app/google-services.json`).
-- GitHub Actions workflow that runs unit tests, compiles the debug APK and publishes it as an artifact.
+- GitHub Actions workflow for unit tests, debug APK compilation and artifact publishing.
 - Unit-tested policies for library search and metadata filters, playback seeking, sleep timer choices, library scan errors, playlist naming and ordering, history search/order/statistics, playback queue sanitization, equalizer presets and guest track limits.
 
 ## Latest verified CI build
 
-GitHub Actions run [#98](https://github.com/harshit2341/Melodix/actions/runs/48544270987) completed successfully for commit `adaee25b4c7a0dd79465516f1b3e54f4a0a42d99`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
+GitHub Actions run [#101](https://github.com/harshit2341/Melodix/actions/runs/48551431694) completed successfully for commit `c668cb149b18d54ea0b2d8f2aeed19817af8c313`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
 
 This is a **debug APK**, not a signed release APK. A successful CI build does not replace installation and playback testing on physical Android devices.
 
 ## Remaining integration and limitations
 
-- The opening-video launch gate is implemented and the repository currently contains `app/src/main/res/raw/melodix_intro.mp4`. The launch gate plays the bundled resource before Home and falls through to Home if playback fails. The binary is present, but its equivalence to the originally uploaded `1000051610.mp4` and real-device playback still need verification.
-- The supplied original Melodix icon is integrated as a compact WebP asset for the launcher and in-app logo (256×256).
+- The opening-video launch gate is implemented and the repository contains `app/src/main/res/raw/melodix_intro.mp4`. The launch gate is intended to play the bundled resource before Home and fall through to Home if playback fails. Its equivalence to the originally uploaded `1000051610.mp4` and real-device playback are not verified.
+- The supplied Melodix icon is integrated as a compact WebP asset.
 - No licensed online music catalogue or streaming provider is connected.
 - Firebase authentication requires private Firebase configuration and Email/Password enabled in Firebase Console.
-- Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and must not be treated as a secure subscription or entitlement control.
+- Guest listening enforcement currently exists as a local device counter. It is not server-authoritative and is not secure subscription enforcement.
 - Cloud playlist sync is not connected.
-- No physical-device test has yet been confirmed.
+- No physical-device test has been confirmed.
 - Do not commit `google-services.json`, signing keys, passwords or other private credentials.
 
 ## Build prerequisites
