@@ -388,14 +388,16 @@ private fun MelodixHome(
         }
         val activePlayer = player
         if (authRepository?.currentUser != null && activePlayer.mediaItemCount == 0) {
-            playbackQueueStore.load()?.let { saved ->
+            playbackQueueStore.load()?.takeIf { it.items.isNotEmpty() }?.let { saved ->
                 val items = playbackQueueStore.toMediaItems(saved)
-                runCatching {
-                    activePlayer.setMediaItems(items, saved.currentIndex, saved.positionMs)
-                    activePlayer.prepare()
-                    // Restore the queue without unexpectedly starting audio after app launch.
-                    activePlayer.pause()
-                }.onFailure { notice = "Saved queue could not be restored. Re-import any unavailable files." }
+                if (items.isNotEmpty()) {
+                    runCatching {
+                        activePlayer.setMediaItems(items, saved.currentIndex, saved.positionMs)
+                        activePlayer.prepare()
+                        // Restore the queue without unexpectedly starting audio after app launch.
+                        activePlayer.pause()
+                    }.onFailure { notice = "Saved queue could not be restored. Re-import any unavailable files." }
+                }
             }
         }
     }

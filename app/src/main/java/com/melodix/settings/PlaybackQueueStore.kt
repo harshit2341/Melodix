@@ -29,7 +29,11 @@ class PlaybackQueueStore(private val context: Context) {
                 .put("artist", item.artist).put("album", item.album ?: JSONObject.NULL))
         }
         root.put("items", array)
-        context.melodixQueueStore.edit { it[key] = root.toString() }
+        val encoded = root.toString()
+        context.melodixQueueStore.edit { prefs ->
+            // The queue is sampled periodically; avoid disk writes when nothing changed.
+            if (prefs[key] != encoded) prefs[key] = encoded
+        }
     }
 
     suspend fun load(): SavedPlaybackQueue? {
