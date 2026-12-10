@@ -79,15 +79,22 @@ interface LibraryDao {
  }
  @Transaction
  suspend fun removePlaylistTrackAndTouch(playlistId:String,trackId:String) {
-   removePlaylistTrack(playlistId,trackId)
-   touchPlaylist(playlistId,System.currentTimeMillis())
+   val current=playlistTracksOnce(playlistId)
+   val removed=removePlaylistTrack(playlistId,trackId)
+   if(removed>0) {
+     val remainingIds=PlaylistOrderPolicy.remove(current.map { it.trackId },trackId)
+     PlaylistOrderPolicy.positions(remainingIds).forEach { (id,position) ->
+       setPlaylistTrackPosition(playlistId,id,position)
+     }
+     touchPlaylist(playlistId,System.currentTimeMillis())
+   }
  }
  @Transaction
  suspend fun reorderPlaylistTracks(playlistId:String,from:Int,to:Int) {
    val rows=playlistTracksOnce(playlistId).toMutableList()
    if(from !in rows.indices || to !in rows.indices || from==to) return
    val moved=rows.removeAt(from); rows.add(to,moved)
-   rows.forEachIndexed { index,item -> updatePlaylistTrack(item.copy(position=index)) }
+   rows.forEachIndexed { index,item -> setPlaylistTrackPosition(playlistId,item.trackId,index) }
    touchPlaylist(playlistId,System.currentTimeMillis())
  }
 }

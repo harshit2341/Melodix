@@ -15,6 +15,10 @@ object PlaylistOrderPolicy {
         }
     }
 
+    /** Removes a track without disturbing the relative order of remaining tracks. */
+    fun remove(trackIds: List<String>, trackId: String): List<String> =
+        trackIds.filterNot { it == trackId }
+
     fun positions(trackIds: List<String>): Map<String, Int> =
         trackIds.withIndex().associate { (index, trackId) -> trackId to index }
 }

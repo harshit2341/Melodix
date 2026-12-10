@@ -30,4 +30,17 @@ class PlaylistOrderPolicyTest {
     @Test fun emptyPlaylistHasNoPositions() {
         assertEquals(emptyMap<String, Int>(), PlaylistOrderPolicy.positions(emptyList()))
     }
+
+    @Test fun removingMiddleTrackPreservesRemainingOrder() {
+        assertEquals(listOf("a", "c", "d"), PlaylistOrderPolicy.remove(tracks, "b"))
+    }
+
+    @Test fun removingUnknownTrackLeavesOrderUnchanged() {
+        assertEquals(tracks, PlaylistOrderPolicy.remove(tracks, "missing"))
+    }
+
+    @Test fun positionsCompactAfterRemoval() {
+        val remaining = PlaylistOrderPolicy.remove(tracks, "b")
+        assertEquals(mapOf("a" to 0, "c" to 1, "d" to 2), PlaylistOrderPolicy.positions(remaining))
+    }
 }
