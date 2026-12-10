@@ -1403,12 +1403,12 @@ private fun LibraryContent(
         LibraryMetadataPolicy.matches(metadataFilter, track.artist, track.album, track.genre)
     }
     val sortedTracks = when (sortMode) {
-        "Title A–Z" -> metadataFiltered.sortedBy { it.title.lowercase() }
-        "Artist A–Z" -> metadataFiltered.sortedBy { (it.artist ?: "Unknown artist").lowercase() }
-        "Album A–Z" -> metadataFiltered.sortedBy { (it.album ?: "Unknown album").lowercase() }
+        "Title A–Z" -> metadataFiltered.sortedBy { it.title.localeSafeLowercase() }
+        "Artist A–Z" -> metadataFiltered.sortedBy { (it.artist ?: "Unknown artist").localeSafeLowercase() }
+        "Album A–Z" -> metadataFiltered.sortedBy { (it.album ?: "Unknown album").localeSafeLowercase() }
         "Most played" -> metadataFiltered.sortedWith(
             compareByDescending<LocalAudioTrack> { playCounts[it.id] ?: 0 }
-                .thenBy { it.title.lowercase() }
+                .thenBy { it.title.localeSafeLowercase() }
         )
         else -> metadataFiltered // Room supplies newest-added first.
     }
@@ -1420,7 +1420,7 @@ private fun LibraryContent(
         }
     }
     val groupedTracks = sortedTracks.groupBy(groupFor)
-    val groups = if (groupSortByCount) groupedTracks.keys.sortedWith(compareByDescending<String> { groupedTracks[it]?.size ?: 0 }.thenBy { it.lowercase() })
+    val groups = if (groupSortByCount) groupedTracks.keys.sortedWith(compareByDescending<String> { groupedTracks[it]?.size ?: 0 }.thenBy { it.localeSafeLowercase() })
         else groupedTracks.keys.sortedWith(String.CASE_INSENSITIVE_ORDER)
     val visibleTracks = if (browseMode == "Songs" || selectedGroup != null) {
         if (selectedGroup == null) sortedTracks else sortedTracks.filter { groupFor(it) == selectedGroup }
@@ -1489,13 +1489,13 @@ private fun LibraryContent(
         }
         if (browseMode != "Songs" && selectedGroup == null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Browse ${browseMode.lowercase()} · ${groups.size} groups", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("Browse ${browseMode.localeSafeLowercase()} · ${groups.size} groups", color = Muted, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = { groupSortByCount = !groupSortByCount }) {
                     Text(if (groupSortByCount) "Most songs first" else "A–Z")
                 }
             }
             if (groups.isEmpty()) {
-                Text("No ${browseMode.lowercase()} found. Import audio with metadata to build this view.", color = Muted)
+                Text("No ${browseMode.localeSafeLowercase()} found. Import audio with metadata to build this view.", color = Muted)
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(groups, key = { it }) { group ->
@@ -1522,7 +1522,7 @@ private fun LibraryContent(
             if (visibleTracks.isEmpty()) {
                 Text(if (tracks.isEmpty()) "Your library is empty. Import audio files stored on your device." else "No matching songs found.", color = Muted)
             } else {
-                Text("${visibleTracks.size} song(s) · ${metadataFilter.lowercase()}", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("${visibleTracks.size} song(s) · ${metadataFilter.localeSafeLowercase()}", color = Muted, style = MaterialTheme.typography.bodySmall)
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(visibleTracks, key = { it.id }) { track ->
                         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) {
@@ -1596,7 +1596,7 @@ private fun PlaylistContent(
     var trackQuery by remember(selectedPlaylistId) { mutableStateOf("") }
     val visiblePlaylists = playlists.filter { it.name.contains(playlistQuery, ignoreCase = true) }.let { filtered ->
         when (playlistSort) {
-            "Name A–Z" -> filtered.sortedBy { it.name.lowercase() }
+            "Name A–Z" -> filtered.sortedBy { it.name.localeSafeLowercase() }
             "Oldest first" -> filtered.sortedBy { it.createdAt }
             else -> filtered.sortedByDescending { it.updatedAt }
         }
@@ -1949,7 +1949,7 @@ private fun buildSmartRecommendations(
                 ((played?.playCount ?: 0).coerceAtMost(20) * 2) +
                 (if (track.genre.isNullOrBlank()) 0 else 5) +
                 (if (track.id in recentIds) -18 else 12)
-        }.thenBy { it.title.lowercase() }
+        }.thenBy { it.title.localeSafeLowercase() }
     ).take(8).toList()
 }
 
@@ -1970,7 +1970,7 @@ private fun chooseVibeMatch(
         "hiphop", "jazz", "classical", "folk", "indie", "slow", "night", "rain", "travel"
     )
     fun words(track: LocalAudioTrack): Set<String> = listOfNotNull(track.title, track.artist, track.album, track.genre)
-        .joinToString(" ").lowercase()
+        .joinToString(" ").localeSafeLowercase()
         .replace(Regex("[^a-z0-9]+"), " ").split(' ')
         .filter { it.length > 2 }.toSet()
     val current = tracks.firstOrNull { it.id == currentId }
@@ -1984,7 +1984,7 @@ private fun chooseVibeMatch(
         val sameGenre = !candidate.genre.isNullOrBlank() && candidate.genre.equals(current?.genre, ignoreCase = true)
         val sameArtist = !candidate.artist.isNullOrBlank() && candidate.artist.equals(current?.artist, ignoreCase = true)
         (if (sameGenre) 12 else 0) + (if (sameArtist) 3 else 0) + sharedMood * 5 + sharedWords
-    }.thenBy { it.title.lowercase() })
+    }.thenBy { it.title.localeSafeLowercase() })
         ?.takeIf { candidate ->
             val score = (currentWords.intersect(words(candidate))).size
             // If metadata gives no clue, choose a different local track rather than stopping.

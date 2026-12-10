@@ -7,11 +7,11 @@ object HistorySearchPolicy {
     private val whitespace = Regex("(?U)\\s+")
 
     fun matches(query: String, title: String, artist: String?): Boolean {
-        val tokens = query.trim().lowercase(Locale.ROOT)
+        val tokens = query.trim().localeSafeLowercase()
             .split(whitespace)
             .filter { it.isNotBlank() }
         if (tokens.isEmpty()) return true
-        val searchable = "${title} ${artist.orEmpty()}".lowercase(Locale.ROOT)
+        val searchable = "${title} ${artist.orEmpty()}".localeSafeLowercase()
         return tokens.all(searchable::contains)
     }
 }
