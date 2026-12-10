@@ -23,9 +23,9 @@ The active recovery and integration work is on `development/android-foundation`.
 
 ## Latest verified CI build
 
-GitHub Actions run [#109](https://github.com/harshit2341/Melodix/actions/runs/48559029048) completed successfully for commit `070ca578e39661d828b7068b46fc34a084736f27`, including `:app:testDebugUnitTest` and `:app:assembleDebug`. The `melodix-debug-apk` artifact was uploaded.
+GitHub Actions run [#110](https://github.com/harshit2341/Melodix/actions/runs/48563298636) completed successfully for commit `8fa5694a0851b9e904c5aa4f465921d25c68b418`. It passed `:app:testDebugUnitTest`, `:app:assembleDebug` and `:app:assembleRelease`, and uploaded both `melodix-debug-apk` and `melodix-release-unsigned-apk` artifacts.
 
-The workflow is being extended to compile an unsigned release variant as an additional validation target. An unsigned release APK is **not** a signed release deliverable and cannot be treated as Play Store-ready. A successful CI build does not replace installation and playback testing on physical Android devices.
+The Debug APK is signed with the Android debug key and is the current install/test build. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
 
 ## Remaining integration and limitations
 
