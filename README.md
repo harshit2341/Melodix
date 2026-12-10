@@ -23,9 +23,9 @@ The active recovery and integration work is on `development/android-foundation`.
 
 ## Latest verified CI build
 
-GitHub Actions run [#111](https://github.com/harshit2341/Melodix/actions/runs/48567262138) completed successfully for commit `7e388a6b5e4ef1e56cc31fb99c6f53885e042332`. It verifies the existing debug test/build, release compile and APK artifacts. The next run will include the expanded release-test and APK validation checks.
+GitHub Actions run [#112](https://github.com/harshit2341/Melodix/actions/runs/48569025447) completed successfully for commit `aa22efe486708fc3086ef9dbd287ce2a8837ec42`. It passed debug and release unit tests, built both APK variants, verified APK alignment, verified the debug APK signature, and uploaded both artifacts.
 
-The Debug APK is signed with the Android debug key and is the current install/test build. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
+The Debug APK is signed with the Android debug key and is the current install/test build. The unsigned Release APK is retained for compile validation only. The Release APK is **unsigned**: it is a compile-validation artifact, not an install-ready production deliverable or Play Store upload. A successful CI build does not replace installation and playback testing on physical Android devices.
 
 ## Remaining integration and limitations
 
