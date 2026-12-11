@@ -48,6 +48,22 @@ class PlaybackQueuePolicyTest {
         assertEquals("Next", result.items[result.currentIndex].title)
     }
 
+    @Test fun resetsPositionWhenSelectedEntryIsRemovedDuringNormalization() {
+        val result = PlaybackQueuePolicy.normalize(
+            SavedPlaybackQueue(
+                listOf(
+                    SavedQueueItem("content://track/1", "First", "Artist"),
+                    SavedQueueItem("", "Missing", "Artist"),
+                    SavedQueueItem("content://track/3", "Next", "Artist")
+                ),
+                1,
+                12_500L
+            )
+        )
+        assertEquals("Next", result.items[result.currentIndex].title)
+        assertEquals(0L, result.positionMs)
+    }
+
     @Test fun trimsFieldsAndUsesArtistFallback() {
         val result = PlaybackQueuePolicy.normalize(
             SavedPlaybackQueue(
