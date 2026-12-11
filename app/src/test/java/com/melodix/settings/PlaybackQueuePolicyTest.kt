@@ -115,7 +115,7 @@ class PlaybackQueueSnapshotPolicyTest {
         )
         assertEquals("Selected", result.items[result.currentIndex].title)
         assertEquals(1, result.currentIndex)
-        assertEquals(1200L, result.positionMs)
+        assertEquals(0L, result.positionMs)
     }
 
     @Test fun selectsNextRestorableItemWhenCurrentItemCannotBeSaved() {
@@ -130,6 +130,19 @@ class PlaybackQueueSnapshotPolicyTest {
         )
         assertEquals("Next", result.items[result.currentIndex].title)
         assertEquals(0L, result.positionMs)
+    }
+
+    @Test fun preservesPositionWhenSelectedItemIsStillRestorable() {
+        val result = PlaybackQueuePolicy.snapshot(
+            listOf(
+                SavedQueueItem("content://track/1", "First", "Artist"),
+                SavedQueueItem("content://track/2", "Current", "Artist")
+            ),
+            currentIndex = 1,
+            positionMs = 2400L
+        )
+        assertEquals("Current", result.items[result.currentIndex].title)
+        assertEquals(2400L, result.positionMs)
     }
 
     @Test fun emptySnapshotHasSafeIndex() {
