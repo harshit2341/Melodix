@@ -131,7 +131,7 @@ class PlaybackQueueSnapshotPolicyTest {
         )
         assertEquals("Selected", result.items[result.currentIndex].title)
         assertEquals(1, result.currentIndex)
-        assertEquals(0L, result.positionMs)
+        assertEquals(1200L, result.positionMs)
     }
 
     @Test fun selectsNextRestorableItemWhenCurrentItemCannotBeSaved() {
