@@ -8,6 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlaybackQueuePolicyTest {
+    @Test fun playbackQueueStorageIsIsolatedPerAccount() {
+        assertTrue(playbackQueuePreferenceName("user-a") != playbackQueuePreferenceName("user-b"))
+        assertEquals("queue_json_user-a", playbackQueuePreferenceName(" user-a "))
+    }
+
     @Test fun removesEntriesWithoutUriOrTitle() {
         val result = PlaybackQueuePolicy.normalize(
             SavedPlaybackQueue(
