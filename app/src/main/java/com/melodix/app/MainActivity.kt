@@ -297,8 +297,9 @@ private fun MelodixHome(
     var showSleepTimer by remember { mutableStateOf(false) }
     var sleepTimerJob by remember { mutableStateOf<Job?>(null) }
     var queueSnapshot by remember { mutableStateOf<List<QueueTrack>>(emptyList()) }
-    var activeQueueAccountId by remember { mutableStateOf<String?>(null) }
     val accountId = remember(accountEmail, authRepository) { authRepository?.currentUser?.uid }
+    var previousQueueAccountId by remember { mutableStateOf(accountId) }
+    var activeQueueAccountId by remember { mutableStateOf<String?>(null) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
@@ -387,8 +388,9 @@ private fun MelodixHome(
         }
     }
 
-    // A queue belongs to one account. Clear the previous session before loading another account.
+    // Preserve an already-running service queue on Activity recreation; clear only on identity changes.
     LaunchedEffect(accountId) {
+        val accountChanged = previousQueueAccountId != accountId
         activeQueueAccountId = null
         var player: MediaController? = null
         while (player == null) {
@@ -397,9 +399,11 @@ private fun MelodixHome(
         }
         val activePlayer = player
         runCatching {
-            activePlayer.stop()
-            activePlayer.clearMediaItems()
-            if (accountId != null) {
+            if (accountChanged) {
+                activePlayer.stop()
+                activePlayer.clearMediaItems()
+            }
+            if (activePlayer.mediaItemCount == 0 && accountId != null) {
                 playbackQueueStore.load(accountId)?.takeIf { it.items.isNotEmpty() }?.let { saved ->
                     val items = playbackQueueStore.toMediaItems(saved)
                     if (items.isNotEmpty()) {
@@ -410,6 +414,7 @@ private fun MelodixHome(
                     }
                 }
             }
+            previousQueueAccountId = accountId
             activeQueueAccountId = accountId
         }.onFailure {
             activeQueueAccountId = null
