@@ -13,6 +13,12 @@ class PlaybackQueuePolicyTest {
         assertEquals("queue_json_user-a", playbackQueuePreferenceName(" user-a "))
     }
 
+    @Test fun rejectsBlankAccountIdForQueueStorage() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            playbackQueuePreferenceName("   ")
+        }
+    }
+
     @Test fun removesEntriesWithoutUriOrTitle() {
         val result = PlaybackQueuePolicy.normalize(
             SavedPlaybackQueue(
