@@ -15,10 +15,12 @@ private val Context.melodixQueueStore by preferencesDataStore("melodix_queue")
 data class SavedQueueItem(val uri: String, val title: String, val artist: String, val album: String? = null)
 data class SavedPlaybackQueue(val items: List<SavedQueueItem>, val currentIndex: Int, val positionMs: Long)
 
-class PlaybackQueueStore(private val context: Context) {
-    private val key = stringPreferencesKey("queue_json")
+internal fun playbackQueuePreferenceName(accountId: String): String = "queue_json_${accountId.trim().also { require(it.isNotEmpty()) { "Account ID must not be blank" } }}"
 
-    suspend fun save(queue: SavedPlaybackQueue) {
+class PlaybackQueueStore(private val context: Context) {
+    private fun key(accountId: String) = stringPreferencesKey(playbackQueuePreferenceName(accountId))
+
+    suspend fun save(accountId: String, queue: SavedPlaybackQueue) {
         val safeQueue = PlaybackQueuePolicy.normalize(queue)
         val root = JSONObject()
             .put("index", safeQueue.currentIndex)
@@ -32,12 +34,13 @@ class PlaybackQueueStore(private val context: Context) {
         val encoded = root.toString()
         context.melodixQueueStore.edit { prefs ->
             // The queue is sampled periodically; avoid disk writes when nothing changed.
-            if (prefs[key] != encoded) prefs[key] = encoded
+            val scopedKey = key(accountId)
+            if (prefs[scopedKey] != encoded) prefs[scopedKey] = encoded
         }
     }
 
-    suspend fun load(): SavedPlaybackQueue? {
-        val raw = context.melodixQueueStore.data.first()[key] ?: return null
+    suspend fun load(accountId: String): SavedPlaybackQueue? {
+        val raw = context.melodixQueueStore.data.first()[key(accountId)] ?: return null
         return runCatching {
             val root = JSONObject(raw)
             val array = root.getJSONArray("items")
