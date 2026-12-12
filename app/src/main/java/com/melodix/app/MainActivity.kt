@@ -297,6 +297,8 @@ private fun MelodixHome(
     var showSleepTimer by remember { mutableStateOf(false) }
     var sleepTimerJob by remember { mutableStateOf<Job?>(null) }
     var queueSnapshot by remember { mutableStateOf<List<QueueTrack>>(emptyList()) }
+    var activeQueueAccountId by remember { mutableStateOf<String?>(null) }
+    val accountId = remember(accountEmail, authRepository) { authRepository?.currentUser?.uid }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         uri ?: return@rememberLauncherForActivityResult
@@ -385,27 +387,33 @@ private fun MelodixHome(
         }
     }
 
-    // Restore the last queue only when the playback service is connected and has no active queue.
-    LaunchedEffect(Unit) {
+    // A queue belongs to one account. Clear the previous session before loading another account.
+    LaunchedEffect(accountId) {
+        activeQueueAccountId = null
         var player: MediaController? = null
         while (player == null) {
             player = playerProvider()
             if (player == null) delay(250)
         }
         val activePlayer = player
-        val accountId = authRepository?.currentUser?.uid
-        if (accountId != null && activePlayer.mediaItemCount == 0) {
-            playbackQueueStore.load(accountId)?.takeIf { it.items.isNotEmpty() }?.let { saved ->
-                val items = playbackQueueStore.toMediaItems(saved)
-                if (items.isNotEmpty()) {
-                    runCatching {
+        runCatching {
+            activePlayer.stop()
+            activePlayer.clearMediaItems()
+            if (accountId != null) {
+                playbackQueueStore.load(accountId)?.takeIf { it.items.isNotEmpty() }?.let { saved ->
+                    val items = playbackQueueStore.toMediaItems(saved)
+                    if (items.isNotEmpty()) {
                         activePlayer.setMediaItems(items, saved.currentIndex, saved.positionMs)
                         activePlayer.prepare()
                         // Restore the queue without unexpectedly starting audio after app launch.
                         activePlayer.pause()
-                    }.onFailure { notice = "Saved queue could not be restored. Re-import any unavailable files." }
+                    }
                 }
             }
+            activeQueueAccountId = accountId
+        }.onFailure {
+            activeQueueAccountId = null
+            notice = "Saved queue could not be restored. Re-import any unavailable files."
         }
     }
 
@@ -414,8 +422,8 @@ private fun MelodixHome(
         while (true) {
             delay(3000)
             val player = playerProvider()
-            val accountId = authRepository?.currentUser?.uid
-            if (player != null && accountId != null) {
+            val currentAccountId = authRepository?.currentUser?.uid
+            if (player != null && currentAccountId != null && currentAccountId == activeQueueAccountId) {
                 val candidates = (0 until player.mediaItemCount).map { index ->
                     val media = player.getMediaItemAt(index)
                     val uri = media.localConfiguration?.uri?.toString()
@@ -428,7 +436,7 @@ private fun MelodixHome(
                 val snapshot = PlaybackQueuePolicy.snapshot(
                     candidates, player.currentMediaItemIndex, player.currentPosition
                 )
-                runCatching { playbackQueueStore.save(accountId, snapshot) }
+                runCatching { playbackQueueStore.save(currentAccountId, snapshot) }
             }
         }
     }
