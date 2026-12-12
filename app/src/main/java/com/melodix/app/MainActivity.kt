@@ -393,8 +393,9 @@ private fun MelodixHome(
             if (player == null) delay(250)
         }
         val activePlayer = player
-        if (authRepository?.currentUser != null && activePlayer.mediaItemCount == 0) {
-            playbackQueueStore.load()?.takeIf { it.items.isNotEmpty() }?.let { saved ->
+        val accountId = authRepository?.currentUser?.uid
+        if (accountId != null && activePlayer.mediaItemCount == 0) {
+            playbackQueueStore.load(accountId)?.takeIf { it.items.isNotEmpty() }?.let { saved ->
                 val items = playbackQueueStore.toMediaItems(saved)
                 if (items.isNotEmpty()) {
                     runCatching {
@@ -413,7 +414,8 @@ private fun MelodixHome(
         while (true) {
             delay(3000)
             val player = playerProvider()
-            if (player != null && authRepository?.currentUser != null) {
+            val accountId = authRepository?.currentUser?.uid
+            if (player != null && accountId != null) {
                 val candidates = (0 until player.mediaItemCount).map { index ->
                     val media = player.getMediaItemAt(index)
                     val uri = media.localConfiguration?.uri?.toString()
@@ -426,10 +428,7 @@ private fun MelodixHome(
                 val snapshot = PlaybackQueuePolicy.snapshot(
                     candidates, player.currentMediaItemIndex, player.currentPosition
                 )
-                runCatching { playbackQueueStore.save(snapshot) }
-            } else if (player != null) {
-                // Never restore or persist a multi-track queue for guest sessions.
-                runCatching { playbackQueueStore.save(SavedPlaybackQueue(emptyList(), 0, 0L)) }
+                runCatching { playbackQueueStore.save(accountId, snapshot) }
             }
         }
     }
