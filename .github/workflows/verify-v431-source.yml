@@ -1,0 +1,80 @@
+name: Verify Melodix v4.3.31 archive build
+
+on:
+  push:
+    branches: [work/v4.3.31-archive-inspection]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-v431:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v4.3.31 archive branch
+        uses: actions/checkout@v4
+        with:
+          ref: melodix-v4.3.31
+          path: archive-branch
+
+      - name: Validate and extract source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="archive-branch/Melodix-Development-4.3.31.zip"
+          unzip -t "$ZIP"
+          mkdir extracted
+          unzip -q "$ZIP" -d extracted
+          SOURCE_ROOT="$(dirname "$(find extracted -type f -name settings.gradle.kts -print -quit)")"
+          test -d "$SOURCE_ROOT/app"
+          echo "SOURCE_ROOT=$GITHUB_WORKSPACE/$SOURCE_ROOT" >> "$GITHUB_ENV"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Run v4.3.31 tests, lint and APK builds
+        working-directory: ${{ env.SOURCE_ROOT }}
+        run: gradle :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - name: Upload v4.3.31 debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodix-v4.3.31-debug-apk
+          path: ${{ env.SOURCE_ROOT }}/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload v4.3.31 unsigned release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodix-v4.3.31-release-unsigned-apk
+          path: ${{ env.SOURCE_ROOT }}/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodix-v4.3.31-verification-reports
+          path: |
+            ${{ env.SOURCE_ROOT }}/app/build/reports/tests
+            ${{ env.SOURCE_ROOT }}/app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+          retention-days: 7
