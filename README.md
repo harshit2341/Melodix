@@ -52,3 +52,6 @@ A Debug APK is signed with the Android debug key and is for installation/testing
 ## Music rights
 
 Only use audio that you own or are licensed to use. No copyrighted music catalogue is bundled.
+## v4.3.31 archive verification
+
+The `work/v4.3.31-archive-inspection` branch contains a CI-only verification workflow for the supplied v4.3.31 ZIP. Its Kotlin compatibility patch is applied to the extracted CI workspace; it does not modify the archived ZIP itself. APKs are considered available only after the verification workflow succeeds and uploads them.
