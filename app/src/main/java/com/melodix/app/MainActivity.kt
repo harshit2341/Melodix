@@ -486,6 +486,8 @@ private fun MelodixHome(
             player.shuffleModeEnabled = playbackPreferences.shuffleEnabled
             player.repeatMode = if (playbackPreferences.repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             player.playbackParameters = PlaybackParameters(playbackPreferences.playbackSpeed, 1.0f)
+            // Re-apply the saved device equalizer profile whenever the controller reconnects.
+            MelodixPlaybackService.applyEqualizerPreset(playbackPreferences.equalizerPreset)
         }
     }
 
