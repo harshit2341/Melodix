@@ -1,0 +1,64 @@
+name: Inspect v4.3.31 source archive
+
+on:
+  push:
+    branches: [work/v4.3.31-archive-inspection]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-source-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+        with:
+          path: audit
+
+      - name: Checkout archive branch
+        uses: actions/checkout@v4
+        with:
+          ref: melodix-v4.3.31
+          path: archive-branch
+
+      - name: Validate and extract v4.3.31 ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="archive-branch/Melodix-Development-4.3.31.zip"
+          test -s "$ZIP"
+          unzip -t "$ZIP"
+          mkdir extracted
+          unzip -q "$ZIP" -d extracted
+          SOURCE_ROOT="$(dirname "$(find extracted -type f -name settings.gradle.kts -print -quit)")"
+          test -n "$SOURCE_ROOT"
+          test -d "$SOURCE_ROOT/app/src/main"
+          {
+            echo "Archive SHA-256:"
+            sha256sum "$ZIP"
+            echo
+            echo "Extracted source root: $SOURCE_ROOT"
+            echo "Total files: $(find "$SOURCE_ROOT" -type f | wc -l)"
+            echo "Kotlin source files: $(find "$SOURCE_ROOT" -type f -name '*.kt' | wc -l)"
+            echo "Android resources: $(find "$SOURCE_ROOT/app/src/main/res" -type f 2>/dev/null | wc -l)"
+            echo "Unit test files: $(find "$SOURCE_ROOT/app/src/test" -type f -name '*.kt' 2>/dev/null | wc -l)"
+            echo
+            echo "Gradle version declarations:"
+            grep -R -n -E 'versionName|com.google.devtools.ksp|kotlin.*version' "$SOURCE_ROOT/build.gradle.kts" "$SOURCE_ROOT/app/build.gradle.kts" 2>/dev/null || true
+          } > archive-audit.txt
+          diff -qr "$SOURCE_ROOT/app/src/main" "audit/app/src/main" > source-diff.txt || true
+          echo "Main-source comparison (archive v4.3.31 vs current audit branch):"
+          cat source-diff.txt >> archive-audit.txt
+          cp -a "$SOURCE_ROOT" extracted/melodix-v4.3.31-source
+
+      - name: Upload extracted source and audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodix-v4.3.31-source-audit
+          path: |
+            extracted/melodix-v4.3.31-source
+            archive-audit.txt
+          if-no-files-found: error
+          retention-days: 7
