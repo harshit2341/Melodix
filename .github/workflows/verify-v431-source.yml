@@ -48,7 +48,11 @@ jobs:
 
       - name: Run v4.3.31 tests, lint and APK builds
         working-directory: ${{ env.SOURCE_ROOT }}
-        run: gradle :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf app/schemas
+          gradle --no-parallel --max-workers=1 :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace --info
 
       - name: Upload v4.3.31 debug APK
         if: success()
