@@ -1991,7 +1991,7 @@ private fun buildSmartRecommendations(
 ): List<LocalAudioTrack> {
     if (tracks.isEmpty()) return emptyList()
     val historyById = history.associateBy { it.trackId }
-    val current = tracks.firstOrNull { it.id == currentId }
+    val current = tracks.firstOrNull { it.uri.toString() == currentUri }
     val currentGenre = current?.genre?.trim()?.takeIf { it.isNotEmpty() }
     val currentArtist = current?.artist?.trim()?.takeIf { it.isNotEmpty() }
     val recentIds = history.sortedByDescending { it.playedAt }.take(8).map { it.trackId }.toSet()
@@ -2010,10 +2010,12 @@ private fun buildSmartRecommendations(
 
 private fun chooseVibeMatch(
     tracks: List<LocalAudioTrack>,
-    currentId: String?,
+    currentUri: String?,
     recentlyPlayedIds: Set<String> = emptySet()
 ): LocalAudioTrack? {
-    val allAlternatives = tracks.filter { it.id != currentId }
+    // The player supplies a content URI, while LocalAudioTrack.id is a database ID.
+    // Compare like-for-like so autoplay never selects the track that just ended.
+    val allAlternatives = tracks.filter { it.uri.toString() != currentUri }
     if (allAlternatives.isEmpty()) return null
     // Prefer tracks not heard recently; fall back to all alternatives when the library is small.
     val freshAlternatives = allAlternatives.filterNot { it.id in recentlyPlayedIds }
