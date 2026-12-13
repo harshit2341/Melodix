@@ -76,7 +76,15 @@ jobs:
                   raise SystemExit(f"Expected exactly one SmartMix test occurrence for {old!r}, found {count}")
               text = text.replace(old, new, 1)
           tests.write_text(text)
-          print("Applied 6 MainActivity fixes and 4 SmartMix test-call fixes.")
+
+          playback = root / "app/src/main/java/com/melodix/app/MelodixPlaybackService.kt"
+          text = playback.read_text()
+          text = text.replace("@OptIn(UnstableApi::class)\\nclass MelodixPlaybackService",
+                              "@UnstableApi\\nclass MelodixPlaybackService", 1)
+          text = text.replace("        override fun onAudioSessionIdChanged(audioSessionId: Int) {",
+                              "        @UnstableApi\\n        override fun onAudioSessionIdChanged(audioSessionId: Int) {", 1)
+          playback.write_text(text)
+          print("Applied MainActivity, SmartMix test-call, and Media3 lint opt-in fixes.")
           PY
 
       - name: Set up Java 17
