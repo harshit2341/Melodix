@@ -98,9 +98,9 @@ jobs:
           playback = root / "app/src/main/java/com/melodix/app/MelodixPlaybackService.kt"
           text = playback.read_text()
           text = text.replace("@OptIn(UnstableApi::class)\nclass MelodixPlaybackService",
-                              "@UnstableApi\\nclass MelodixPlaybackService", 1)
+                              "@UnstableApi\nclass MelodixPlaybackService", 1)
           text = text.replace("        @UnstableApi\n        override fun onAudioSessionIdChanged(audioSessionId: Int) {",
-                              "        @UnstableApi\\n        override fun onAudioSessionIdChanged(audioSessionId: Int) {", 1)
+                              "        @UnstableApi\n        override fun onAudioSessionIdChanged(audioSessionId: Int) {", 1)
           playback.write_text(text)
           print("Applied MainActivity, SmartMix test-call, and Media3 lint opt-in fixes.")
           PY
