@@ -30,6 +30,38 @@ jobs:
           test -d "$SOURCE_ROOT/app"
           echo "SOURCE_ROOT=$GITHUB_WORKSPACE/$SOURCE_ROOT" >> "$GITHUB_ENV"
 
+      - name: Patch verified Kotlin compile blockers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / "extracted/Melodix-Development-4.3.31/app/src/main/java/com/melodix/app/MainActivity.kt"
+          text = source.read_text()
+
+          replacements = [
+              ("import androidx.compose.ui.res.painterResource\n",
+               "import androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.platform.LocalContext\n"),
+              ("    val scope = rememberCoroutineScope()\n    val authRepository",
+               "    val scope = rememberCoroutineScope()\n    val context = LocalContext.current\n    val authRepository"),
+              ("contentResolver.openOutputStream(uri)", "context.contentResolver.openOutputStream(uri)"),
+              ("contentResolver.openInputStream(uri)", "context.contentResolver.openInputStream(uri)"),
+              ("contentResolver.openFileDescriptor(track.uri, \"r\")", "context.contentResolver.openFileDescriptor(track.uri, \"r\")"),
+              ("\nprivate fun HomeContent(", "\n@Composable\nprivate fun HomeContent("),
+          ]
+
+          for old, new in replacements:
+              count = text.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one occurrence for patch {old!r}, found {count}")
+              text = text.replace(old, new, 1)
+
+          source.write_text(text)
+          print("Applied 6 deterministic source edits.")
+          PY
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -52,7 +84,16 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf app/schemas
-          gradle --no-parallel --max-workers=1 :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace --info
+          gradle --no-parallel --max-workers=1 :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace
+
+      - name: Upload patched v4.3.31 source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodix-v4.3.31-patched-source
+          path: ${{ env.SOURCE_ROOT }}
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload v4.3.31 debug APK
         if: success()
