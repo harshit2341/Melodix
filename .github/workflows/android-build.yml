@@ -1,7 +1,7 @@
 name: Android build
 on:
   push:
-    branches: [development/android-foundation]
+    branches: [development/android-foundation, work/melodix-v4.3.31-audit]
   workflow_dispatch:
 concurrency:
   group: melodix-android-${{ github.ref }}
