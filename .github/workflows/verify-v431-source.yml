@@ -58,6 +58,24 @@ jobs:
               text = text.replace(old, new, 1)
           main.write_text(text)
 
+          # Resolve KSP directly to its published implementation module.
+          settings = root / "settings.gradle.kts"
+          text = settings.read_text()
+          old_settings = "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }"
+          new_settings = """pluginManagement {
+              resolutionStrategy {
+                  eachPlugin {
+                      if (requested.id.id == "com.google.devtools.ksp") {
+                          useModule("com.google.devtools.ksp:symbol-processing-gradle-plugin:" + requested.version)
+                      }
+                  }
+              }
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }"""
+          if text.count(old_settings) != 1:
+              raise SystemExit("Expected one compact pluginManagement block in settings.gradle.kts")
+          settings.write_text(text.replace(old_settings, new_settings, 1))
+
           tests = root / "app/src/test/java/com/melodix/app/SmartMixPolicyTest.kt"
           text = tests.read_text()
           test_patches = [
