@@ -38,10 +38,10 @@ jobs:
           import os
           from pathlib import Path
 
-          source = Path(os.environ["GITHUB_WORKSPACE"]) / "extracted/Melodix-Development-4.3.31/app/src/main/java/com/melodix/app/MainActivity.kt"
-          text = source.read_text()
-
-          replacements = [
+          root = Path(os.environ["GITHUB_WORKSPACE"]) / "extracted/Melodix-Development-4.3.31"
+          main = root / "app/src/main/java/com/melodix/app/MainActivity.kt"
+          text = main.read_text()
+          main_patches = [
               ("import androidx.compose.ui.res.painterResource\n",
                "import androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.platform.LocalContext\n"),
               ("    val scope = rememberCoroutineScope()\n    val authRepository",
@@ -51,15 +51,32 @@ jobs:
               ("contentResolver.openFileDescriptor(track.uri, \"r\")", "context.contentResolver.openFileDescriptor(track.uri, \"r\")"),
               ("\nprivate fun HomeContent(", "\n@Composable\nprivate fun HomeContent("),
           ]
-
-          for old, new in replacements:
+          for old, new in main_patches:
               count = text.count(old)
               if count != 1:
-                  raise SystemExit(f"Expected exactly one occurrence for patch {old!r}, found {count}")
+                  raise SystemExit(f"Expected exactly one MainActivity occurrence for {old!r}, found {count}")
               text = text.replace(old, new, 1)
+          main.write_text(text)
 
-          source.write_text(text)
-          print("Applied 6 deterministic source edits.")
+          tests = root / "app/src/test/java/com/melodix/app/SmartMixPolicyTest.kt"
+          text = tests.read_text()
+          test_patches = [
+              ("SmartMixPolicy.select(tracks, true) { it.id }",
+               "SmartMixPolicy.select(tracks, true, trackId = { it.id })"),
+              ("SmartMixPolicy.select(tracks, false) { it.id }",
+               "SmartMixPolicy.select(tracks, false, trackId = { it.id })"),
+              ("SmartMixPolicy.select(emptyList(), true) { it.id }",
+               "SmartMixPolicy.select(emptyList<Track>(), true, trackId = { it.id })"),
+              ("SmartMixPolicy.select(listOf(Track(\"same\", \"A\"), Track(\"same\", \"B\")), true) { it.id }",
+               "SmartMixPolicy.select(listOf(Track(\"same\", \"A\"), Track(\"same\", \"B\")), true, trackId = { it.id })"),
+          ]
+          for old, new in test_patches:
+              count = text.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one SmartMix test occurrence for {old!r}, found {count}")
+              text = text.replace(old, new, 1)
+          tests.write_text(text)
+          print("Applied 6 MainActivity fixes and 4 SmartMix test-call fixes.")
           PY
 
       - name: Set up Java 17
