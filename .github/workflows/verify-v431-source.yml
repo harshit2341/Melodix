@@ -109,7 +109,17 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf app/schemas
-          gradle --no-parallel --max-workers=1 :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --stacktrace
+          set +e
+          gradle --no-parallel --max-workers=1 :app:testDebugUnitTest :app:testReleaseUnitTest --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/test-build.log"
+          TEST_STATUS=${PIPESTATUS[0]}
+          gradle --no-parallel --max-workers=1 :app:lintDebug --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/lint-build.log"
+          LINT_STATUS=${PIPESTATUS[0]}
+          gradle --no-parallel --max-workers=1 :app:assembleDebug --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/debug-build.log"
+          DEBUG_STATUS=${PIPESTATUS[0]}
+          gradle --no-parallel --max-workers=1 :app:assembleRelease --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/release-build.log"
+          RELEASE_STATUS=${PIPESTATUS[0]}
+          printf 'test=%s lint=%s debug=%s release=%s\\n' "$TEST_STATUS" "$LINT_STATUS" "$DEBUG_STATUS" "$RELEASE_STATUS" | tee "$GITHUB_WORKSPACE/build-status.txt"
+          test "$TEST_STATUS" -eq 0 -a "$LINT_STATUS" -eq 0 -a "$DEBUG_STATUS" -eq 0 -a "$RELEASE_STATUS" -eq 0
 
       - name: Upload patched v4.3.31 source snapshot
         if: always()
@@ -146,5 +156,10 @@ jobs:
           path: |
             ${{ env.SOURCE_ROOT }}/app/build/reports/tests
             ${{ env.SOURCE_ROOT }}/app/build/reports/lint-results-debug.html
+            test-build.log
+            lint-build.log
+            debug-build.log
+            release-build.log
+            build-status.txt
           if-no-files-found: ignore
           retention-days: 7
