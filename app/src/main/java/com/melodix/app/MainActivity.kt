@@ -1991,7 +1991,7 @@ private fun buildSmartRecommendations(
 ): List<LocalAudioTrack> {
     if (tracks.isEmpty()) return emptyList()
     val historyById = history.associateBy { it.trackId }
-    val current = tracks.firstOrNull { it.uri.toString() == currentUri }
+    val current = tracks.firstOrNull { it.id == currentId }
     val currentGenre = current?.genre?.trim()?.takeIf { it.isNotEmpty() }
     val currentArtist = current?.artist?.trim()?.takeIf { it.isNotEmpty() }
     val recentIds = history.sortedByDescending { it.playedAt }.take(8).map { it.trackId }.toSet()
@@ -2030,7 +2030,7 @@ private fun chooseVibeMatch(
         .joinToString(" ").localeSafeLowercase()
         .replace(Regex("[^a-z0-9]+"), " ").split(' ')
         .filter { it.length > 2 }.toSet()
-    val current = tracks.firstOrNull { it.id == currentId }
+    val current = tracks.firstOrNull { it.uri.toString() == currentUri }
     val currentWords = current?.let(::words).orEmpty()
     val currentMoods = currentWords.intersect(moodWords)
     return candidates.maxWithOrNull(compareBy<LocalAudioTrack> { candidate ->
